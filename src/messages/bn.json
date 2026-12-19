@@ -1,0 +1,61 @@
+{
+  "brand": {
+    "name": "ThoughtBuilding",
+    "tagline": "চিন্তা গড়ো। ধারণা ভাগ করো।",
+    "identity": "একটি বৈশ্বিক বহুভাষিক লেখালেখি কমিউনিটি"
+  },
+  "nav": {
+    "home": "হোম",
+    "explore": "এক্সপ্লোর",
+    "categories": "বিভাগ",
+    "authors": "লেখক",
+    "challenges": "চ্যালেঞ্জ",
+    "about": "আমাদের সম্পর্কে",
+    "write": "লিখুন",
+    "search": "খুঁজুন",
+    "signIn": "সাইন ইন",
+    "signUp": "শুরু করুন",
+    "dashboard": "ড্যাশবোর্ড",
+    "signOut": "সাইন আউট"
+  },
+  "home": {
+    "heroTitle": "ধারণা আবিষ্কার করুন। জ্ঞান ভাগ করুন। পৃথিবীকে অনুপ্রাণিত করুন।",
+    "heroDescription": "চিন্তাবিদ, লেখক এবং নির্মাতাদের একটি বৈশ্বিক কমিউনিটিতে যোগ দিন। আপনার ধারণা শেয়ার করুন, ভিন্ন দৃষ্টিভঙ্গি জানুন, এবং একসাথে কিছু অর্থবহ গড়ে তুলুন।",
+    "exploreArticles": "আর্টিকেল দেখুন",
+    "startWriting": "লেখা শুরু করুন",
+    "trending": "ট্রেন্ডিং আর্টিকেল",
+    "editorsChoice": "সম্পাদকের পছন্দ",
+    "latest": "সর্বশেষ আর্টিকেল",
+    "popularAuthors": "জনপ্রিয় লেখক",
+    "exploreCategories": "বিভাগ দেখুন",
+    "topAuthorsMonth": "এই মাসের সেরা লেখক",
+    "writingChallenges": "লেখালেখি চ্যালেঞ্জ",
+    "newsletterTitle": "কৌতূহলী থাকুন",
+    "newsletterDescription": "চিন্তাশীল লেখা এবং কমিউনিটির হাইলাইট আপনার ইনবক্সে পান।",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterButton": "সাবস্ক্রাইব"
+  },
+  "common": {
+    "loading": "লোড হচ্ছে...",
+    "save": "সংরক্ষণ",
+    "cancel": "বাতিল",
+    "submit": "জমা দিন",
+    "edit": "সম্পাদনা",
+    "delete": "মুছুন",
+    "view": "দেখুন",
+    "searchPlaceholder": "আর্টিকেল, লেখক, বিষয় খুঁজুন...",
+    "noResults": "কিছু পাওয়া যায়নি।",
+    "language": "ভাষা",
+    "theme": "থিম",
+    "light": "লাইট",
+    "dark": "ডার্ক",
+    "system": "সিস্টেম"
+  },
+  "footer": {
+    "about": "চিন্তাশীল লেখা এবং অর্থবহ আলোচনার জন্য একটি বৈশ্বিক ঠিকানা।",
+    "platform": "প্ল্যাটফর্ম",
+    "company": "কোম্পানি",
+    "legal": "আইনি",
+    "rights": "সর্বস্বত্ব সংরক্ষিত।"
+  }
+}

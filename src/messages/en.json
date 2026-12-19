@@ -1,0 +1,61 @@
+{
+  "brand": {
+    "name": "ThoughtBuilding",
+    "tagline": "Build Thoughts. Share Ideas.",
+    "identity": "A Global Multilingual Writing Community"
+  },
+  "nav": {
+    "home": "Home",
+    "explore": "Explore",
+    "categories": "Categories",
+    "authors": "Authors",
+    "challenges": "Challenges",
+    "about": "About",
+    "write": "Write",
+    "search": "Search",
+    "signIn": "Sign in",
+    "signUp": "Get started",
+    "dashboard": "Dashboard",
+    "signOut": "Sign out"
+  },
+  "home": {
+    "heroTitle": "Discover Ideas. Share Knowledge. Inspire the World.",
+    "heroDescription": "Join a global community of thinkers, writers, and creators. Share your ideas, explore different perspectives, and build something meaningful together.",
+    "exploreArticles": "Explore Articles",
+    "startWriting": "Start Writing",
+    "trending": "Trending Articles",
+    "editorsChoice": "Editor's Choice",
+    "latest": "Latest Articles",
+    "popularAuthors": "Popular Authors",
+    "exploreCategories": "Explore Categories",
+    "topAuthorsMonth": "Top Authors of the Month",
+    "writingChallenges": "Writing Challenges",
+    "newsletterTitle": "Stay curious",
+    "newsletterDescription": "Get thoughtful stories and community highlights in your inbox.",
+    "newsletterPlaceholder": "you@example.com",
+    "newsletterButton": "Subscribe"
+  },
+  "common": {
+    "loading": "Loading...",
+    "save": "Save",
+    "cancel": "Cancel",
+    "submit": "Submit",
+    "edit": "Edit",
+    "delete": "Delete",
+    "view": "View",
+    "searchPlaceholder": "Search articles, authors, topics...",
+    "noResults": "No results found.",
+    "language": "Language",
+    "theme": "Theme",
+    "light": "Light",
+    "dark": "Dark",
+    "system": "System"
+  },
+  "footer": {
+    "about": "A global home for thoughtful writing and meaningful conversation.",
+    "platform": "Platform",
+    "company": "Company",
+    "legal": "Legal",
+    "rights": "All rights reserved."
+  }
+}

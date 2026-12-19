@@ -1,0 +1,104 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 40 20% 99%;
+    --foreground: 222 30% 12%;
+    --card: 0 0% 100%;
+    --card-foreground: 222 30% 12%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 222 30% 12%;
+    --primary: 173 58% 26%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 40 18% 95%;
+    --secondary-foreground: 222 30% 16%;
+    --muted: 40 14% 94%;
+    --muted-foreground: 220 10% 42%;
+    --accent: 40 25% 93%;
+    --accent-foreground: 222 30% 16%;
+    --destructive: 0 72% 50%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 35 15% 88%;
+    --input: 35 15% 88%;
+    --ring: 173 58% 26%;
+    --chart-1: 173 58% 26%;
+    --chart-2: 28 80% 52%;
+    --chart-3: 210 45% 42%;
+    --chart-4: 140 35% 42%;
+    --chart-5: 340 55% 52%;
+    --radius: 0.65rem;
+  }
+
+  .dark {
+    --background: 220 20% 8%;
+    --foreground: 40 15% 95%;
+    --card: 220 18% 11%;
+    --card-foreground: 40 15% 95%;
+    --popover: 220 18% 11%;
+    --popover-foreground: 40 15% 95%;
+    --primary: 173 55% 42%;
+    --primary-foreground: 220 20% 8%;
+    --secondary: 220 14% 16%;
+    --secondary-foreground: 40 15% 95%;
+    --muted: 220 14% 16%;
+    --muted-foreground: 220 10% 65%;
+    --accent: 220 14% 18%;
+    --accent-foreground: 40 15% 95%;
+    --destructive: 0 62% 45%;
+    --destructive-foreground: 0 0% 100%;
+    --border: 220 12% 20%;
+    --input: 220 12% 20%;
+    --ring: 173 55% 42%;
+    --chart-1: 173 55% 45%;
+    --chart-2: 35 85% 58%;
+    --chart-3: 210 55% 60%;
+    --chart-4: 140 40% 55%;
+    --chart-5: 340 60% 62%;
+  }
+}
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+  }
+  body {
+    @apply bg-background text-foreground antialiased;
+    font-feature-settings: "rlig" 1, "calt" 1;
+  }
+  h1, h2, h3, h4 {
+    @apply tracking-tight;
+  }
+  ::selection {
+    @apply bg-primary/15 text-foreground;
+  }
+}
+
+/* Editorial prose defaults (for article content) */
+.prose-article {
+  @apply text-foreground/90 leading-8;
+}
+.prose-article h1 { @apply text-3xl font-serif font-semibold mt-10 mb-4; }
+.prose-article h2 { @apply text-2xl font-serif font-semibold mt-8 mb-3; }
+.prose-article h3 { @apply text-xl font-semibold mt-6 mb-2; }
+.prose-article p { @apply my-4; }
+.prose-article ul { @apply my-4 list-disc pl-6 space-y-2; }
+.prose-article ol { @apply my-4 list-decimal pl-6 space-y-2; }
+.prose-article blockquote { @apply my-6 border-l-4 border-primary/30 pl-5 italic text-muted-foreground; }
+.prose-article a { @apply text-primary underline underline-offset-4; }
+.prose-article pre { @apply my-6 overflow-x-auto rounded-lg bg-muted p-4 text-sm; }
+.prose-article code { @apply rounded bg-muted px-1.5 py-0.5 text-[0.9em]; }
+.prose-article img { @apply my-6 rounded-lg border; }
+.prose-article hr { @apply my-8 border-border; }
+.prose-article table { @apply my-6 w-full border-collapse text-sm; }
+.prose-article th, .prose-article td { @apply border px-3 py-2 text-left; }
+.prose-article th { @apply bg-muted font-medium; }
+
+/* Bengali text helper */
+.font-bn {
+  font-family: var(--font-bengali), "Noto Sans Bengali", sans-serif;
+}

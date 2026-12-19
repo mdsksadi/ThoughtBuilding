@@ -1,0 +1,46 @@
+name: thoughtbuilding
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: thoughtbuilding-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: thoughtbuilding
+      POSTGRES_USER: thoughtbuilding
+      POSTGRES_PASSWORD: thoughtbuilding
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U thoughtbuilding -d thoughtbuilding"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  # Optional: run the web app in Docker too.
+  # For day-to-day development, many devs prefer: `docker compose up -d db` + `npm run dev`.
+  web:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: thoughtbuilding-web
+    restart: unless-stopped
+    depends_on:
+      db:
+        condition: service_healthy
+    env_file:
+      - .env
+    environment:
+      DATABASE_URL: postgresql://thoughtbuilding:thoughtbuilding@db:5432/thoughtbuilding?schema=public
+      AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+    ports:
+      - "3000:3000"
+    volumes:
+      - ./public/uploads:/app/public/uploads
+    profiles: ["full"]
+
+volumes:
+  postgres_data:
