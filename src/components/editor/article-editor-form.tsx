@@ -102,11 +102,11 @@ export function ArticleEditorForm({
     startTransition(async () => {
       const normalized = safePayload();
       const saveRes = await saveArticleDraft(normalized, initial?.id);
-      if (!saveRes.ok) return toast.error(saveRes.error);
+      if (!saveRes.ok) { toast.error(saveRes.error); return; }
       const id = initial?.id || saveRes.data?.id;
-      if (!id) return toast.error("Missing article ID.");
+      if (!id) { toast.error("Missing article ID."); return; }
       const submitRes = await submitArticleForReview(id);
-      if (!submitRes.ok) return toast.error(submitRes.error);
+      if (!submitRes.ok) { toast.error(submitRes.error); return; }
       toast.success(submitRes.message || "Submitted for review.");
       router.push("/dashboard");
       router.refresh();

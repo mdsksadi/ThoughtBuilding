@@ -14,8 +14,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Add base docs (README/Architecture/TODO)
 - [x] Add basic RBAC helpers (`src/lib/rbac.ts`)
 - [x] Add editorial workflow vertical slice (draft -> submit -> review -> publish)
-- [ ] Install dependencies and generate first Prisma migration in a Node-enabled environment
-- [ ] Verify app boots locally end-to-end (db + migrate + seed + dev)
+- [x] Install dependencies and generate/apply first Prisma migrations in a Node-enabled environment
+- [x] Verify app boots locally end-to-end (db + migrate + dev + build + HTTP smoke)
 - [ ] Add proper email verification + password reset flows (SMTP optional/local console fallback)
 - [ ] Add stronger RBAC guards/helpers for all server actions and route segments
 - [ ] Add audit logging coverage for all admin actions
@@ -82,8 +82,9 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [ ] Backup/restore docs
 - [ ] Future self-hosting guide
 
-## Known environment limitation (current workspace)
-- Node.js and Docker are not installed in this execution environment, so dependency install/migrations/runtime verification could not be executed here. The code/config was scaffolded to run locally once prerequisites are installed.
+## Verification status
+- Node.js, npm, and Docker are available in the current workspace.
+- Applied all Prisma migrations, regenerated the Prisma Client, ran typecheck and production build, and smoke-tested key public/auth-gated routes over HTTP.
 
 ## Notes (latest pass)
 - Added Explore/Search filters + pagination, article share actions, related-articles section, dynamic sitemap entries, and per-page metadata for key public pages.
@@ -93,4 +94,4 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added admin basics: users (status/roles), categories/tags management, reports status queue, and admin navigation.
 - Added reporting flow (article/comment report dialog + server action) and moderation basics (comment hide/unhide, audit log viewer).
 - Added notification preferences (schema/migration + settings UI) and editor improvements (basic autosave for existing drafts + revision history list).
-- Runtime verification still pending in this environment (Node.js/Docker not installed).
+- Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

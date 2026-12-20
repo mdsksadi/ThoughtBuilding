@@ -18,7 +18,7 @@ export function DeleteDraftButton({ articleId }: { articleId: string }) {
         if (!confirm("Delete this draft? This cannot be undone.")) return;
         startTransition(async () => {
           const res = await deleteOwnDraft(articleId);
-          if (!res.ok) return toast.error(res.error);
+          if (!res.ok) { toast.error(res.error); return; }
           toast.success(res.message || "Deleted.");
           router.refresh();
         });

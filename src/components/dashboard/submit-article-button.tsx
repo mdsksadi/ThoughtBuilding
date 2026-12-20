@@ -17,7 +17,7 @@ export function SubmitArticleButton({ articleId, disabled }: { articleId: string
       onClick={() =>
         startTransition(async () => {
           const res = await submitArticleForReview(articleId);
-          if (!res.ok) return toast.error(res.error);
+          if (!res.ok) { toast.error(res.error); return; }
           toast.success(res.message || "Submitted.");
           router.refresh();
         })

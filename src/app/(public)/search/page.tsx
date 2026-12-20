@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -8,6 +9,10 @@ import { formatDate } from "@/lib/utils";
 export const dynamic = "force-dynamic";
 type Props = { searchParams: { q?: string; category?: string; language?: string; sort?: string; page?: string } };
 const PAGE_SIZE = 12;
+
+type ArticleListItem = Prisma.ArticleGetPayload<{
+  include: { author: { include: { profile: true } }; category: true };
+}>;
 
 export const metadata: Metadata = {
   title: "Search",
@@ -23,11 +28,11 @@ export default async function SearchPage({ searchParams }: Props) {
 
   const categories = await prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }).catch(() => []);
 
-  const where = q
+  const where: Prisma.ArticleWhereInput | null = q
     ? {
-        status: "PUBLISHED" as const,
+        status: "PUBLISHED",
         ...(category ? { category: { slug: category } } : {}),
-        ...(language === "EN" || language === "BN" ? { language } : {}),
+        ...(language === "EN" || language === "BN" ? { language: language as "EN" | "BN" } : {}),
         OR: [
           { title: { contains: q, mode: "insensitive" as const } },
           { subtitle: { contains: q, mode: "insensitive" as const } },
@@ -63,7 +68,7 @@ export default async function SearchPage({ searchParams }: Props) {
           })
           .catch(() => []),
       ])
-    : [0, [] as any[]];
+    : [0, [] as ArticleListItem[]];
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const makeHref = (nextPage: number) => {

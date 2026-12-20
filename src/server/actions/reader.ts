@@ -59,7 +59,7 @@ export async function toggleLike(articleId: string): Promise<ActionResult<{ like
   } else {
     await prisma.like.create({ data: { articleId, userId: user.id } });
     liked = true;
-    if (article.authorId !== user.id) {
+    if (article.authorId !== user.id && (await shouldNotify(article.authorId, "ARTICLE_MILESTONE"))) {
       await prisma.notification.create({
         data: {
           userId: article.authorId,
@@ -102,6 +102,7 @@ export async function toggleFollow(targetUserId: string): Promise<ActionResult<{
   }
 
   await prisma.follow.create({ data: { followerId: user.id, followingId: targetUserId } });
+  if (await shouldNotify(targetUserId, "NEW_FOLLOWER")) {
   await prisma.notification.create({
     data: {
       userId: targetUserId,
@@ -112,6 +113,7 @@ export async function toggleFollow(targetUserId: string): Promise<ActionResult<{
       link: target.profile?.username ? `/author/${target.profile.username}` : "/dashboard",
     },
   }).catch(() => null);
+  }
 
   if (target.profile?.username) revalidatePath(`/author/${target.profile.username}`);
   revalidatePath("/dashboard/following");

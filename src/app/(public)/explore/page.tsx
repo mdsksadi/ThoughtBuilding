@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,10 @@ type Props = {
 
 const PAGE_SIZE = 12;
 
+type ArticleListItem = Prisma.ArticleGetPayload<{
+  include: { author: { include: { profile: true } }; category: true };
+}>;
+
 export default async function ExplorePage({ searchParams }: Props) {
   const q = (searchParams?.q || "").trim();
   const category = (searchParams?.category || "").trim();
@@ -31,8 +36,8 @@ export default async function ExplorePage({ searchParams }: Props) {
   const sort = (searchParams?.sort || "latest").trim();
   const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
 
-  const where = {
-    status: "PUBLISHED" as const,
+  const where: Prisma.ArticleWhereInput = {
+    status: "PUBLISHED",
     ...(q
       ? {
           OR: [
@@ -44,7 +49,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         }
       : {}),
     ...(category ? { category: { slug: category } } : {}),
-    ...(language === "EN" || language === "BN" ? { language } : {}),
+    ...(language === "EN" || language === "BN" ? { language: language as "EN" | "BN" } : {}),
   };
 
   const orderBy =
@@ -67,7 +72,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         take: PAGE_SIZE,
         include: { author: { include: { profile: true } }, category: true },
       })
-      .catch(() => []),
+      .catch((): ArticleListItem[] => []),
   ]);
 
   const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));

@@ -25,7 +25,7 @@ export async function createComment(input: unknown): Promise<ActionResult<{ id: 
   });
   if (!article || article.status !== "PUBLISHED") return { ok: false, error: "Article not found." };
 
-  let parent: { id: string; userId: string; articleId: string } | null = null;
+  let parent: { id: string; userId: string; articleId: string; isDeleted: boolean; isHidden: boolean } | null = null;
   if (parentId) {
     parent = await prisma.comment.findUnique({
       where: { id: parentId },
