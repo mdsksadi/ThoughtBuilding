@@ -130,6 +130,7 @@ export default async function DashboardPage() {
                 {["DRAFT","CHANGES_REQUESTED","REJECTED"].includes(a.status) && <SubmitArticleButton articleId={a.id} />}
                 {a.status !== "PUBLISHED" && <DeleteDraftButton articleId={a.id} />}
                 {a.status === "PUBLISHED" && <Button variant="ghost" asChild><Link href={`/article/${a.slug}`}>View</Link></Button>}
+                {a.status === "PUBLISHED" && <Button variant="outline" size="sm" asChild><Link href={`/dashboard/articles/${a.id}/translate`}>Translate</Link></Button>}
               </div>
             </div>
           ))}

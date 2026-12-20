@@ -67,8 +67,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 
 ## Phase 7 — Multilingual Features
 - [ ] Full UI translation coverage (EN/BN)
-- [ ] Article translation workflow/linking
-- [ ] Language switch on article pages (original/translation)
+- [x] Article translation workflow/linking (author draft/submission + editor decision)
+- [x] Language switch on article pages (published translations)
 
 ## Phase 8 — Future-Ready Monetization
 - [ ] Earnings dashboard UI (no real payments)
@@ -99,4 +99,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added selectable article revision comparisons with line-level content changes and excerpt/title context.
 - Added email verification and password reset flows with one-time hashed tokens, expiry, enumeration-safe recovery responses, and local console link delivery.
 - Added Vitest coverage for account validation, RBAC helpers, article text/excerpt/slug utilities; fixed edge-trim handling in generated slugs.
+- Added article translation workflow: authors can draft and submit translations of published work, reviewers can publish/request changes/reject, and readers can switch between published languages.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

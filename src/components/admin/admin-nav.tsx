@@ -3,6 +3,7 @@ import Link from "next/link";
 const items = [
   { href: "/admin", label: "Overview" },
   { href: "/admin/reviews", label: "Reviews" },
+  { href: "/admin/translations", label: "Translations" },
   { href: "/admin/users", label: "Users" },
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/tags", label: "Tags" },

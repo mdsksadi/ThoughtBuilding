@@ -17,7 +17,7 @@ import { ReportDialog } from "@/components/articles/report-dialog";
 
 export const dynamic = "force-dynamic";
 
-type Props = { params: { slug: string } };
+type Props = { params: { slug: string }; searchParams?: { translation?: string } };
 
 async function getArticle(slug: string) {
   return prisma.article
@@ -27,6 +27,7 @@ async function getArticle(slug: string) {
         author: { include: { profile: true } },
         category: true,
         tags: { include: { tag: true } },
+        translationEntries: { where: { status: "PUBLISHED" }, orderBy: { language: "asc" } },
         _count: { select: { likes: true, comments: true, bookmarks: true } },
       },
     })
@@ -68,12 +69,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   };
 }
 
-export default async function ArticlePage({ params }: Props) {
+export default async function ArticlePage({ params, searchParams }: Props) {
   const { slug } = params;
   const [article, session] = await Promise.all([getArticle(slug), auth().catch(() => null)]);
 
   if (!article || article.status !== "PUBLISHED") notFound();
 
+  const requestedLanguage = searchParams?.translation === "EN" || searchParams?.translation === "BN" ? searchParams.translation : undefined;
+  const activeTranslation = requestedLanguage ? article.translationEntries.find((item) => item.language === requestedLanguage) : undefined;
+  const displayed = activeTranslation || article;
+  const displayedLanguage = displayed.language;
   const viewerId = session?.user?.id;
   const viewerCanModerate = canModerate(session?.user?.roles);
   const [liked, bookmarked, comments] = await Promise.all([
@@ -113,11 +118,11 @@ export default async function ArticlePage({ params }: Props) {
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Article",
-    headline: article.title,
-    description: article.excerpt || article.subtitle || undefined,
+    headline: displayed.title,
+    description: displayed.excerpt || displayed.subtitle || undefined,
     datePublished: article.publishedAt?.toISOString(),
     dateModified: article.updatedAt.toISOString(),
-    inLanguage: article.language === "BN" ? "bn" : "en",
+    inLanguage: displayedLanguage === "BN" ? "bn" : "en",
     mainEntityOfPage: url,
     author: {
       "@type": "Person",
@@ -141,10 +146,19 @@ export default async function ArticlePage({ params }: Props) {
               <Link href={`/category/${article.category.slug}`} className="text-foreground/75 hover:text-primary">{article.category.name}</Link>
             ) : <span className="text-foreground/75">Article</span>}
             <span className="h-px w-4 bg-border" />
-            <span>{article.language === "BN" ? "বাংলা" : "English"}</span>
+            <span>{displayedLanguage === "BN" ? "বাংলা" : "English"}</span>
           </div>
-          <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl">{article.title}</h1>
-          {article.subtitle && <p className="mt-6 max-w-3xl text-xl leading-9 text-muted-foreground">{article.subtitle}</p>}
+          <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl">{displayed.title}</h1>
+          {displayed.subtitle && <p className="mt-6 max-w-3xl text-xl leading-9 text-muted-foreground">{displayed.subtitle}</p>}
+          {article.translationEntries.length > 0 && (
+            <div className="mt-4 flex flex-wrap gap-2 text-sm">
+              <span className="text-muted-foreground">Read in:</span>
+              <Link className={!activeTranslation ? "font-medium underline underline-offset-4" : "text-muted-foreground hover:text-foreground"} href={`/article/${article.slug}`}>{article.language === "BN" ? "বাংলা" : "English"}</Link>
+              {article.translationEntries.map((item) => (
+                <Link key={item.id} className={activeTranslation?.id === item.id ? "font-medium underline underline-offset-4" : "text-muted-foreground hover:text-foreground"} href={`/article/${article.slug}?translation=${item.language}`}>{item.language === "BN" ? "বাংলা" : "English"}</Link>
+              ))}
+            </div>
+          )}
           <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
             {authorHref ? (
               <Link href={authorHref} className="font-medium text-foreground hover:text-primary">{authorName}</Link>
@@ -154,7 +168,7 @@ export default async function ArticlePage({ params }: Props) {
             <span className="h-3 w-px bg-border" />
             <span>{article.publishedAt ? formatDate(article.publishedAt) : ""}</span>
             <span className="h-3 w-px bg-border" />
-            <span>{article.readingTimeMin} min read</span>
+            <span>{displayed.readingTimeMin} min read</span>
           </div>
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <LikeButton articleId={article.id} initialLiked={liked} initialCount={article._count.likes} />
@@ -167,14 +181,14 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         <div className="mx-auto mt-10 max-w-3xl">
-          {article.excerpt && <p className="mb-8 font-serif text-[1.6rem] leading-[1.55] tracking-[-0.01em] text-foreground/85">{article.excerpt}</p>}
-          <RichContent doc={article.content} />
-          {!article.content && article.contentText && <p className="prose-article">{article.contentText}</p>}
+          {displayed.excerpt && <p className="mb-8 font-serif text-[1.6rem] leading-[1.55] tracking-[-0.01em] text-foreground/85">{displayed.excerpt}</p>}
+          <RichContent doc={displayed.content} />
+          {!displayed.content && "contentText" in displayed && displayed.contentText && <p className="prose-article">{displayed.contentText}</p>}
         </div>
 
         <div className="mx-auto mt-12 max-w-3xl border-t border-border/70 pt-6">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
-            <ShareActions title={article.title} url={url} />
+            <ShareActions title={displayed.title} url={activeTranslation ? `${url}?translation=${displayedLanguage}` : url} />
             {viewerId && viewerId !== article.authorId && <ReportDialog targetType="ARTICLE" articleId={article.id} triggerLabel="Report article" />}
           </div>
         </div>
