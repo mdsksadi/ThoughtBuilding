@@ -6,6 +6,8 @@ import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { createComment, deleteComment } from "@/server/actions/comments";
+import { setCommentHidden } from "@/server/actions/reports";
+import { ReportDialog } from "@/components/articles/report-dialog";
 
 export type CommentItem = {
   id: string;
@@ -13,6 +15,7 @@ export type CommentItem = {
   createdAt: string;
   parentId: string | null;
   isDeleted: boolean;
+  isHidden: boolean;
   user: { id: string; name: string | null; username: string | null };
 };
 
@@ -92,6 +95,7 @@ export function CommentSection({
   const renderComment = (c: CommentItem, depth = 0) => {
     const replies = repliesByParent.get(c.id) || [];
     const canDelete = !c.isDeleted && (canModerateAny || currentUserId === c.user.id);
+    const canHide = canModerateAny && !c.isDeleted;
     return (
       <div key={c.id} className={depth > 0 ? "ml-6 border-l border-border/60 pl-4 sm:ml-10" : ""}>
         <div className="py-4">
@@ -100,13 +104,31 @@ export function CommentSection({
             {c.user.username && <span className="text-muted-foreground">@{c.user.username}</span>}
             <span className="text-muted-foreground">·</span>
             <span className="text-muted-foreground">{new Date(c.createdAt).toLocaleString()}</span>
+            {c.isHidden && <span className="rounded bg-muted px-2 py-0.5 text-[10px] uppercase tracking-[0.12em] text-muted-foreground">Hidden</span>}
           </div>
           <p className={`mt-2 whitespace-pre-wrap text-[15px] leading-7 ${c.isDeleted ? "italic text-muted-foreground" : "text-foreground/90"}`}>{c.body}</p>
           {!c.isDeleted && (
-            <div className="mt-3 flex items-center gap-2">
+            <div className="mt-3 flex flex-wrap items-center gap-1">
               {signedIn && depth < 2 && (
                 <Button variant="ghost" size="sm" className="h-8 px-2 text-muted-foreground" onClick={() => setReplyTo(replyTo === c.id ? null : c.id)}>
                   Reply
+                </Button>
+              )}
+              {signedIn && currentUserId !== c.user.id && <ReportDialog targetType="COMMENT" commentId={c.id} />}
+              {canHide && (
+                <Button
+                  variant="ghost"
+                  size="sm"
+                  className="h-8 px-2 text-muted-foreground"
+                  disabled={pending}
+                  onClick={() => startTransition(async () => {
+                    const res = await setCommentHidden(c.id, !c.isHidden);
+                    if (!res.ok) { toast.error(res.error); return; }
+                    toast.success(res.message);
+                    router.refresh();
+                  })}
+                >
+                  {c.isHidden ? "Unhide" : "Hide"}
                 </Button>
               )}
               {canDelete && (
@@ -143,6 +165,7 @@ export function CommentSection({
       <div className="mb-6">
         <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Discussion</p>
         <h2 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em]">Comments ({comments.filter((c) => !c.isDeleted).length})</h2>
+        <p className="mt-2 text-sm text-muted-foreground">Be respectful. Thoughtful disagreement is welcome.</p>
       </div>
 
       {signedIn ? (

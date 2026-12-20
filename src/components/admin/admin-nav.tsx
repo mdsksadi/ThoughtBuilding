@@ -7,6 +7,7 @@ const items = [
   { href: "/admin/categories", label: "Categories" },
   { href: "/admin/tags", label: "Tags" },
   { href: "/admin/reports", label: "Reports" },
+  { href: "/admin/audit", label: "Audit log" },
 ];
 
 export function AdminNav() {

@@ -13,6 +13,7 @@ import { BookmarkButton } from "@/components/articles/bookmark-button";
 import { LikeButton } from "@/components/articles/like-button";
 import { CommentSection } from "@/components/articles/comment-section";
 import { TrackArticleView } from "@/components/articles/track-article-view";
+import { ReportDialog } from "@/components/articles/report-dialog";
 
 export const dynamic = "force-dynamic";
 
@@ -172,7 +173,10 @@ export default async function ArticlePage({ params }: Props) {
         </div>
 
         <div className="mx-auto mt-12 max-w-3xl border-t border-border/70 pt-6">
-          <ShareActions title={article.title} url={url} />
+          <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+            <ShareActions title={article.title} url={url} />
+            {viewerId && viewerId !== article.authorId && <ReportDialog targetType="ARTICLE" articleId={article.id} triggerLabel="Report article" />}
+          </div>
         </div>
 
         {article.tags.length > 0 && (
@@ -191,6 +195,7 @@ export default async function ArticlePage({ params }: Props) {
             createdAt: c.createdAt.toISOString(),
             parentId: c.parentId,
             isDeleted: c.isDeleted,
+            isHidden: c.isHidden,
             user: { id: c.user.id, name: c.user.name, username: c.user.profile?.username ?? null },
           }))}
           currentUserId={viewerId}
