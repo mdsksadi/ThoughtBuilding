@@ -76,7 +76,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [ ] Provider abstraction placeholders (Stripe Connect later)
 
 ## Phase 9 — Testing and Documentation
-- [ ] Unit/integration tests for auth, RBAC, workflow, ranking
+- [~] Initial unit coverage for account validation, RBAC helpers, and article utilities (workflow/ranking integration tests pending)
 - [ ] Security hardening pass
 - [ ] Performance/SEO pass
 - [ ] Backup/restore docs
@@ -98,4 +98,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added admin platform settings for site identity/default locale and ranking weights, with validation and audit logging.
 - Added selectable article revision comparisons with line-level content changes and excerpt/title context.
 - Added email verification and password reset flows with one-time hashed tokens, expiry, enumeration-safe recovery responses, and local console link delivery.
+- Added Vitest coverage for account validation, RBAC helpers, article text/excerpt/slug utilities; fixed edge-trim handling in generated slugs.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
