@@ -35,7 +35,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Reader dashboard shell (basic nav + dashboard sections)
 - [x] Bookmarks and reading lists (basic create/add/remove/delete + saved list page)
 - [x] Following authors (follow toggle + following list page)
-- [ ] Reading history
+- [x] Reading history (basic signed-in article view tracking + history page)
 - [~] Notifications center (basic list/read/read-all). Preferences pending
 
 ## Phase 4 — Author Dashboard
@@ -89,4 +89,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added Explore/Search filters + pagination, article share actions, related-articles section, dynamic sitemap entries, and per-page metadata for key public pages.
 - Added Phase 3/4 basics: reader dashboard nav, bookmarks, reading lists, following, notifications center, profile settings editor with local image uploads, article like/save/follow actions, and editor preview + local cover upload helper.
 - Added article comments/replies (signed-in posting, threaded display, owner/staff soft-delete) with notifications for article author and replied-to user.
+- Added basic reading history (signed-in article view tracking + dashboard history page).
 - Runtime verification still pending in this environment (Node.js/Docker not installed).

@@ -12,6 +12,7 @@ import { ShareActions } from "@/components/articles/share-actions";
 import { BookmarkButton } from "@/components/articles/bookmark-button";
 import { LikeButton } from "@/components/articles/like-button";
 import { CommentSection } from "@/components/articles/comment-section";
+import { TrackArticleView } from "@/components/articles/track-article-view";
 
 export const dynamic = "force-dynamic";
 
@@ -131,6 +132,7 @@ export default async function ArticlePage({ params }: Props) {
 
   return (
     <main className="bg-background">
+      <TrackArticleView articleId={article.id} />
       <article className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-4xl border-b border-border/80 pb-10">
           <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
