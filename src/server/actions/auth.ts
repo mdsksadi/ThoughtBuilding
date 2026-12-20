@@ -8,6 +8,7 @@ import { signUpSchema } from "@/lib/validators/auth";
 import { slugifyText } from "@/lib/utils";
 import { signIn } from "@/lib/auth";
 import { AuthError } from "next-auth";
+import { sendAccountLinkEmail } from "@/lib/email";
 
 export type ActionResult = { ok: true; message?: string } | { ok: false; error: string };
 
@@ -24,12 +25,6 @@ async function issueToken(identifier: string, type: "email-verification" | "pass
     prisma.verificationToken.create({ data: { identifier, token, type, expires } }),
   ]);
   return rawToken;
-}
-
-function logLocalLink(label: string, link: string) {
-  if (process.env.NODE_ENV !== "production") {
-    console.info(`[ThoughtBuilding ${label}] ${link}`);
-  }
 }
 
 export async function registerUser(input: unknown): Promise<ActionResult> {
@@ -74,8 +69,12 @@ export async function registerUser(input: unknown): Promise<ActionResult> {
   });
 
   const token = await issueToken(normalizedEmail, "email-verification");
-  logLocalLink("email verification", `${authBaseUrl()}/auth/verify?token=${encodeURIComponent(token)}`);
-  return { ok: true, message: "Account created. Check the server console for your verification link, then verify your email before signing in." };
+  try {
+    const delivery = await sendAccountLinkEmail({ to: normalizedEmail, kind: "verify", link: `${authBaseUrl()}/auth/verify?token=${encodeURIComponent(token)}` });
+    return { ok: true, message: delivery === "console" ? "Account created. Check the server console for your verification link before signing in." : "Account created. Check your email to verify your account before signing in." };
+  } catch {
+    return { ok: false, error: "Account created, but verification email delivery failed. Check SMTP configuration and request a new link." };
+  }
 }
 
 export async function verifyEmailToken(rawToken: string): Promise<ActionResult> {
@@ -97,7 +96,7 @@ export async function resendVerificationEmail(emailInput: string): Promise<Actio
   const user = await prisma.user.findUnique({ where: { email }, select: { email: true, emailVerified: true, status: true } });
   if (user && !user.emailVerified && user.status === "ACTIVE") {
     const token = await issueToken(user.email, "email-verification");
-    logLocalLink("email verification", `${authBaseUrl()}/auth/verify?token=${encodeURIComponent(token)}`);
+    await sendAccountLinkEmail({ to: user.email, kind: "verify", link: `${authBaseUrl()}/auth/verify?token=${encodeURIComponent(token)}` }).catch((error) => console.error("Verification email delivery failed.", error));
   }
   return { ok: true, message: "If the account needs verification, a link has been written to the server console." };
 }
@@ -107,7 +106,7 @@ export async function requestPasswordReset(emailInput: string): Promise<ActionRe
   const user = await prisma.user.findUnique({ where: { email }, select: { email: true, status: true, passwordHash: true } });
   if (user && user.status === "ACTIVE" && user.passwordHash) {
     const token = await issueToken(user.email, "password-reset");
-    logLocalLink("password reset", `${authBaseUrl()}/auth/reset-password?token=${encodeURIComponent(token)}`);
+    await sendAccountLinkEmail({ to: user.email, kind: "reset", link: `${authBaseUrl()}/auth/reset-password?token=${encodeURIComponent(token)}` }).catch((error) => console.error("Password reset email delivery failed.", error));
   }
   return { ok: true, message: "If an eligible account exists, a reset link has been written to the server console." };
 }

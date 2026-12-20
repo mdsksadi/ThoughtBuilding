@@ -21,7 +21,7 @@ export function RequestRecoveryForm({ mode }: { mode: "reset" | "verify" }) {
   }}>
     <div className="space-y-2"><Label htmlFor="account-email">Email address</Label><Input id="account-email" type="email" autoComplete="email" required value={email} onChange={(event) => setEmail(event.target.value)} /></div>
     <Button type="submit" className="w-full" disabled={pending}>{pending ? "Please wait..." : isReset ? "Send reset link" : "Send verification link"}</Button>
-    <p className="text-xs leading-5 text-muted-foreground">For this local-first version, links are written to the application server console.</p>
+    <p className="text-xs leading-5 text-muted-foreground">If SMTP is configured, the link is emailed. Otherwise, development writes it to the application server console.</p>
   </form>;
 }
 

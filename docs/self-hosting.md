@@ -29,7 +29,7 @@ SUPPORTED_LOCALES=en,bn
 
 Generate `AUTH_SECRET` with a cryptographically secure random generator (for example `openssl rand -base64 32`). Use a dedicated least-privilege database role, restrict DB network access to the app host, and rotate secrets through your secret-management process. Do not use the development credentials from `.env.example` in production.
 
-Email verification and password-reset links currently use the local console fallback; configure/implement a trusted mail delivery adapter before relying on account recovery in a public deployment. Do not expose application logs to end users because those links are sensitive.
+Configure a trusted SMTP delivery service before relying on account verification and recovery in a public deployment. In development only, an unset `SMTP_HOST` uses the local console fallback. Do not expose application logs to end users because those links are sensitive.
 
 ## Deploy with Docker Compose
 

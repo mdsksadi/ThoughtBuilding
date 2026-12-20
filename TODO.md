@@ -16,7 +16,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Add editorial workflow vertical slice (draft -> submit -> review -> publish)
 - [x] Install dependencies and generate/apply first Prisma migrations in a Node-enabled environment
 - [x] Verify app boots locally end-to-end (db + migrate + dev + build + HTTP smoke)
-- [~] Add proper email verification + password reset flows (single-use expiring links; local console delivery; SMTP integration pending)
+- [x] Add proper email verification + password reset flows (single-use expiring links, SMTP delivery, development console fallback)
 - [~] Add stronger RBAC guards/helpers for all server actions and route segments (dashboard/admin layouts gated; action-by-action audit pending)
 - [ ] Add audit logging coverage for all admin actions
 
@@ -102,5 +102,6 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added article translation workflow: authors can draft and submit translations of published work, reviewers can publish/request changes/reject, and readers can switch between published languages.
 - Hardened upload validation with file signature checks, size/folder allowlists, and safe image-reference validation; added dashboard/admin layout role gates and focused tests.
 - Added read-only earnings ledger dashboard, pure revenue-share calculation helper, and disabled provider interface; no live payment/payout operations are exposed.
+- Added SMTP-backed verification/reset email delivery, retaining a development console fallback and requiring SMTP in production.
 - Added PostgreSQL/uploads backup and restore scripts and operator docs for backup/restore and self-hosting; refreshed README status/setup instructions.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
