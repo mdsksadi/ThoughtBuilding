@@ -46,7 +46,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Draft preview mode + basic autosave (local editor autosave for existing drafts)
 - [x] Cover image local upload (file storage to public/uploads)
 - [~] Revisions history UI (basic list). Diff view pending
-- [ ] Author analytics
+- [x] Author analytics (basic per-author and per-article views/engagement dashboard)
 - [x] Profile settings editor (basic profile + local avatar/cover upload)
 
 ## Phase 5 — Admin Dashboard
@@ -63,7 +63,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [~] Likes/bookmarks/follows/comments/replies (real DB actions). Comment moderation basics added; more moderation/report flows pending
 - [~] Notifications generation for some events (follow/like/comment/reply/editorial). Expand coverage pending
 - [x] Reporting flow (basic user-facing report dialog for articles/comments)
-- [ ] Writing challenges pages
+- [x] Writing challenges pages (public list/detail, admin creation, published-article submissions)
 
 ## Phase 7 — Multilingual Features
 - [ ] Full UI translation coverage (EN/BN)
@@ -94,4 +94,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added admin basics: users (status/roles), categories/tags management, reports status queue, and admin navigation.
 - Added reporting flow (article/comment report dialog + server action) and moderation basics (comment hide/unhide, audit log viewer).
 - Added notification preferences (schema/migration + settings UI) and editor improvements (basic autosave for existing drafts + revision history list).
+- Added author analytics and database-backed writing challenges with public details, submission flow, and admin challenge creation.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
