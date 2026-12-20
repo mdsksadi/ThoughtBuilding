@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
@@ -41,6 +41,8 @@ export function ArticleEditorForm({
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [showPreview, setShowPreview] = useState(false);
+  const [autosaveState, setAutosaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const lastSavedRef = useRef<string>("");
   const [form, setForm] = useState<ArticleFormInitial>(
     initial ?? {
       title: "",
@@ -73,14 +75,27 @@ export function ArticleEditorForm({
   // Tiptap JSON can include null-prototype nodes in some cases; normalize here.
   const safePayload = () => JSON.parse(JSON.stringify(payload)) as typeof payload;
 
+  const doSave = async (mode: "manual" | "auto") => {
+    const payloadToSave = safePayload();
+    const serialized = JSON.stringify(payloadToSave);
+    if (mode === "auto" && serialized === lastSavedRef.current) return;
+    if (mode === "auto") setAutosaveState("saving");
+    const res = await saveArticleDraft(payloadToSave, initial?.id);
+    if (!res.ok) {
+      if (mode === "auto") setAutosaveState("error");
+      else toast.error(res.error);
+      return false;
+    }
+    lastSavedRef.current = serialized;
+    if (mode === "auto") setAutosaveState("saved");
+    else toast.success(res.message || "Saved.");
+    if (!initial?.id && res.data?.id) router.push(`/dashboard/articles/${res.data.id}/edit`);
+    else if (mode === "manual") router.refresh();
+    return true;
+  };
+
   const onSave = () => {
-    startTransition(async () => {
-      const res = await saveArticleDraft(safePayload(), initial?.id);
-      if (!res.ok) return toast.error(res.error);
-      toast.success(res.message || "Saved.");
-      if (!initial?.id && res.data?.id) router.push(`/dashboard/articles/${res.data.id}/edit`);
-      else router.refresh();
-    });
+    startTransition(async () => { await doSave("manual"); });
   };
 
   const onSubmitReview = () => {
@@ -97,6 +112,19 @@ export function ArticleEditorForm({
       router.refresh();
     });
   };
+
+  useEffect(() => {
+    if (!initial?.id) return;
+    if (["PUBLISHED", "SUBMITTED", "UNDER_REVIEW"].includes(form.status || "")) return;
+    const serialized = JSON.stringify(safePayload());
+    if (!lastSavedRef.current) { lastSavedRef.current = serialized; return; }
+    if (serialized === lastSavedRef.current) return;
+    const t = setTimeout(() => {
+      void (async () => { await doSave("auto"); })();
+    }, 2000);
+    return () => clearTimeout(t);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [form.title, form.subtitle, form.excerpt, form.categoryId, form.language, form.tags, form.coverImage, form.seoTitle, form.seoDescription, form.content, form.status, initial?.id]);
 
   return (
     <div className="grid gap-6 lg:grid-cols-[1fr_320px]">
@@ -185,6 +213,11 @@ export function ArticleEditorForm({
               <Textarea id="excerpt" value={form.excerpt} onChange={(e) => setForm({ ...form, excerpt: e.target.value })} placeholder="Short summary for cards and SEO" />
             </div>
             {form.status && <p className="text-xs text-muted-foreground">Current status: <span className="font-medium text-foreground">{form.status}</span></p>}
+            {initial?.id && !["PUBLISHED","SUBMITTED","UNDER_REVIEW"].includes(form.status || "") && (
+              <p className="text-xs text-muted-foreground">
+                Autosave: {autosaveState === "saving" ? "saving..." : autosaveState === "saved" ? "saved" : autosaveState === "error" ? "error (use Save draft)" : "on"}
+              </p>
+            )}
             <div className="flex flex-col gap-2 pt-2">
               <Button type="button" onClick={onSave} disabled={pending}>{pending ? "Saving..." : "Save draft"}</Button>
               <Button type="button" variant="outline" onClick={onSubmitReview} disabled={pending || form.status === "PUBLISHED" || form.status === "SUBMITTED" || form.status === "UNDER_REVIEW"}>

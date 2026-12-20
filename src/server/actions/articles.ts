@@ -7,6 +7,7 @@ import { auth } from "@/lib/auth";
 import { articleEditorSchema, reviewDecisionSchema } from "@/lib/validators/article";
 import { computeReadingTime, excerptFromDoc, extractTextFromTiptap, makeSlug } from "@/lib/article";
 import { canReview } from "@/lib/rbac";
+import { shouldNotify } from "@/lib/notification-prefs";
 
 export type ActionResult<T = undefined> =
   | { ok: true; message?: string; data?: T }
@@ -180,16 +181,20 @@ export async function submitArticleForReview(articleId: string): Promise<ActionR
     select: { id: true },
   });
   if (reviewers.length) {
-    await prisma.notification.createMany({
-      data: reviewers.map((r) => ({
-        userId: r.id,
-        actorId: session.user.id,
-        type: "SYSTEM_ANNOUNCEMENT" as const,
-        title: "Article submitted for review",
-        body: `"${article.title}" was submitted for review.`,
-        link: `/admin/reviews/${articleId}`,
-      })),
-    });
+    const rows = [] as Array<{userId:string;actorId:string;type:"SYSTEM_ANNOUNCEMENT";title:string;body:string;link:string}>;
+    for (const r of reviewers) {
+      if (await shouldNotify(r.id, "SYSTEM_ANNOUNCEMENT")) {
+        rows.push({
+          userId: r.id,
+          actorId: session.user.id,
+          type: "SYSTEM_ANNOUNCEMENT",
+          title: "Article submitted for review",
+          body: `"${article.title}" was submitted for review.`,
+          link: `/admin/reviews/${articleId}`,
+        });
+      }
+    }
+    if (rows.length) await prisma.notification.createMany({ data: rows });
   }
 
   revalidatePath("/dashboard");
@@ -261,25 +266,27 @@ export async function reviewArticle(input: unknown): Promise<ActionResult> {
             ? "ARTICLE_CHANGES_REQUESTED"
             : "SYSTEM_ANNOUNCEMENT";
 
-    await tx.notification.create({
-      data: {
-        userId: article.authorId,
-        actorId: session.user.id,
-        type: notificationType,
-        title:
-          nextStatus === "PUBLISHED"
-            ? "Your article was published"
-            : nextStatus === "APPROVED"
-              ? "Your article was approved"
-              : nextStatus === "REJECTED"
-                ? "Your article was rejected"
-                : nextStatus === "CHANGES_REQUESTED"
-                  ? "Changes requested for your article"
-                  : "Your article is under review",
-        body: notes?.trim() || `Status updated to ${nextStatus.replace(/_/g, " ").toLowerCase()}.`,
-        link: nextStatus === "PUBLISHED" ? `/article/${article.slug}` : `/dashboard/articles/${article.id}/edit`,
-      },
-    });
+    if (await shouldNotify(article.authorId, notificationType)) {
+      await tx.notification.create({
+        data: {
+          userId: article.authorId,
+          actorId: session.user.id,
+          type: notificationType,
+          title:
+            nextStatus === "PUBLISHED"
+              ? "Your article was published"
+              : nextStatus === "APPROVED"
+                ? "Your article was approved"
+                : nextStatus === "REJECTED"
+                  ? "Your article was rejected"
+                  : nextStatus === "CHANGES_REQUESTED"
+                    ? "Changes requested for your article"
+                    : "Your article is under review",
+          body: notes?.trim() || `Status updated to ${nextStatus.replace(/_/g, " ").toLowerCase()}.`,
+          link: nextStatus === "PUBLISHED" ? `/article/${article.slug}` : `/dashboard/articles/${article.id}/edit`,
+        },
+      });
+    }
   });
 
   revalidatePath("/admin");

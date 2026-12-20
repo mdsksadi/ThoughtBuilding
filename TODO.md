@@ -36,16 +36,16 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Bookmarks and reading lists (basic create/add/remove/delete + saved list page)
 - [x] Following authors (follow toggle + following list page)
 - [x] Reading history (basic signed-in article view tracking + history page)
-- [~] Notifications center (basic list/read/read-all). Preferences pending
+- [x] Notifications center (basic list/read/read-all) + preferences (basic in-app preference controls)
 
 ## Phase 4 — Author Dashboard
 - [x] Author dashboard shell (basic)
 - [x] Rich text editor (Tiptap) for create/edit
 - [x] Draft save + submit for review
 - [x] Author article list with statuses
-- [~] Draft preview mode added (manual save). Autosave pending
+- [x] Draft preview mode + basic autosave (local editor autosave for existing drafts)
 - [x] Cover image local upload (file storage to public/uploads)
-- [ ] Revisions diff/history UI
+- [~] Revisions history UI (basic list). Diff view pending
 - [ ] Author analytics
 - [x] Profile settings editor (basic profile + local avatar/cover upload)
 
@@ -92,4 +92,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added basic reading history (signed-in article view tracking + dashboard history page).
 - Added admin basics: users (status/roles), categories/tags management, reports status queue, and admin navigation.
 - Added reporting flow (article/comment report dialog + server action) and moderation basics (comment hide/unhide, audit log viewer).
+- Added notification preferences (schema/migration + settings UI) and editor improvements (basic autosave for existing drafts + revision history list).
 - Runtime verification still pending in this environment (Node.js/Docker not installed).

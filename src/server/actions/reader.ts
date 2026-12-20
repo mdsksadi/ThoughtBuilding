@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { z } from "zod";
+import { shouldNotify } from "@/lib/notification-prefs";
 
 export type ActionResult<T = undefined> =
   | { ok: true; message?: string; data?: T }

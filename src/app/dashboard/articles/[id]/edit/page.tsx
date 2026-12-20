@@ -4,6 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { ArticleEditorForm } from "@/components/editor/article-editor-form";
 import { CoverUploadForm } from "@/components/dashboard/cover-upload-form";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { RevisionHistory } from "@/components/dashboard/revision-history";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { id: string } };
@@ -15,7 +16,10 @@ export default async function EditArticlePage({ params }: Props) {
   const [article, categories] = await Promise.all([
     prisma.article.findUnique({
       where: { id: params.id },
-      include: { tags: { include: { tag: true } } },
+      include: {
+        tags: { include: { tag: true } },
+        revisions: { orderBy: { createdAt: "desc" }, take: 10, select: { id: true, title: true, editorNote: true, createdAt: true } },
+      },
     }),
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
   ]);
@@ -32,6 +36,17 @@ export default async function EditArticlePage({ params }: Props) {
         </CardHeader>
         <CardContent><CoverUploadForm /></CardContent>
       </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle>Revision history</CardTitle>
+          <CardDescription>Recent saved snapshots (basic history; diff view pending).</CardDescription>
+        </CardHeader>
+        <CardContent>
+          <RevisionHistory revisions={article.revisions} />
+        </CardContent>
+      </Card>
+
       <ArticleEditorForm
         categories={categories}
         initial={{

@@ -5,6 +5,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canModerate } from "@/lib/rbac";
 import { commentSchema } from "@/lib/validators/comment";
+import { shouldNotify } from "@/lib/notification-prefs";
 
 export type ActionResult<T = undefined> =
   | { ok: true; message?: string; data?: T }
@@ -69,9 +70,15 @@ export async function createComment(input: unknown): Promise<ActionResult<{ id: 
   }
 
   if (notifications.length) {
-    await prisma.notification.createMany({
-      data: notifications.map((n) => ({ ...n, actorId: session.user.id })),
-    }).catch(() => null);
+    const filtered = [] as typeof notifications;
+    for (const n of notifications) {
+      if (await shouldNotify(n.userId, n.type)) filtered.push(n);
+    }
+    if (filtered.length) {
+      await prisma.notification.createMany({
+        data: filtered.map((n) => ({ ...n, actorId: session.user.id })),
+      }).catch(() => null);
+    }
   }
 
   revalidatePath(`/article/${article.slug}`);
