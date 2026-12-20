@@ -60,8 +60,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [ ] Audit log viewer
 
 ## Phase 6 — Community Features
-- [~] Likes/bookmarks/follows (real DB actions). Comments/replies pending
-- [~] Notifications generation for some events (follow/like/editorial). Expand coverage pending
+- [~] Likes/bookmarks/follows/comments/replies (real DB actions). Comment moderation UI/reporting still pending
+- [~] Notifications generation for some events (follow/like/comment/reply/editorial). Expand coverage pending
 - [ ] Reporting flow
 - [ ] Writing challenges pages
 
@@ -88,4 +88,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 ## Notes (latest pass)
 - Added Explore/Search filters + pagination, article share actions, related-articles section, dynamic sitemap entries, and per-page metadata for key public pages.
 - Added Phase 3/4 basics: reader dashboard nav, bookmarks, reading lists, following, notifications center, profile settings editor with local image uploads, article like/save/follow actions, and editor preview + local cover upload helper.
+- Added article comments/replies (signed-in posting, threaded display, owner/staff soft-delete) with notifications for article author and replied-to user.
 - Runtime verification still pending in this environment (Node.js/Docker not installed).

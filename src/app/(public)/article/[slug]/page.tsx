@@ -3,6 +3,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
+import { canModerate } from "@/lib/rbac";
 import { formatDate } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
@@ -10,6 +11,7 @@ import { RichContent } from "@/components/articles/rich-content";
 import { ShareActions } from "@/components/articles/share-actions";
 import { BookmarkButton } from "@/components/articles/bookmark-button";
 import { LikeButton } from "@/components/articles/like-button";
+import { CommentSection } from "@/components/articles/comment-section";
 
 export const dynamic = "force-dynamic";
 
@@ -71,12 +73,20 @@ export default async function ArticlePage({ params }: Props) {
   if (!article || article.status !== "PUBLISHED") notFound();
 
   const viewerId = session?.user?.id;
-  const [liked, bookmarked] = viewerId
-    ? await Promise.all([
-        prisma.like.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false),
-        prisma.bookmark.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false),
-      ])
-    : [false, false];
+  const viewerCanModerate = canModerate(session?.user?.roles);
+  const [liked, bookmarked, comments] = await Promise.all([
+    viewerId
+      ? prisma.like.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false)
+      : Promise.resolve(false),
+    viewerId
+      ? prisma.bookmark.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false)
+      : Promise.resolve(false),
+    prisma.comment.findMany({
+      where: { articleId: article.id, ...(viewerCanModerate ? {} : { isHidden: false }) },
+      orderBy: { createdAt: "asc" },
+      include: { user: { select: { id: true, name: true, profile: { select: { username: true } } } } },
+    }).catch(() => []),
+  ]);
 
   const authorName = article.author.profile?.displayName || article.author.name || "Author";
   const authorHref = article.author.profile?.username ? `/author/${article.author.profile.username}` : undefined;
@@ -146,7 +156,10 @@ export default async function ArticlePage({ params }: Props) {
           <div className="mt-6 flex flex-wrap items-center gap-2">
             <LikeButton articleId={article.id} initialLiked={liked} initialCount={article._count.likes} />
             <BookmarkButton articleId={article.id} initialBookmarked={bookmarked} />
-            {!viewerId && <p className="text-xs text-muted-foreground">Sign in to like or save this article.</p>}
+            <a href="#comments" className="inline-flex h-9 items-center rounded-[var(--radius)] border border-input px-3 text-sm text-muted-foreground hover:text-foreground">
+              {comments.filter((c) => !c.isDeleted).length} comments
+            </a>
+            {!viewerId && <p className="text-xs text-muted-foreground">Sign in to like, save, or comment.</p>}
           </div>
         </div>
 
@@ -167,6 +180,21 @@ export default async function ArticlePage({ params }: Props) {
             ))}
           </div>
         )}
+
+        <CommentSection
+          articleId={article.id}
+          comments={comments.map((c) => ({
+            id: c.id,
+            body: c.body,
+            createdAt: c.createdAt.toISOString(),
+            parentId: c.parentId,
+            isDeleted: c.isDeleted,
+            user: { id: c.user.id, name: c.user.name, username: c.user.profile?.username ?? null },
+          }))}
+          currentUserId={viewerId}
+          canModerateAny={viewerCanModerate}
+          signedIn={!!viewerId}
+        />
 
         {related.length > 0 && (
           <section className="mx-auto mt-16 max-w-5xl border-t border-border/80 pt-10">
