@@ -25,6 +25,10 @@ export function canReview(userRoles: string[] | undefined) {
   return hasRole(userRoles, ["MODERATOR", "ADMIN", "SUPER_ADMIN"]);
 }
 
+export function canModerate(userRoles: string[] | undefined) {
+  return hasRole(userRoles, ["MODERATOR", "ADMIN", "SUPER_ADMIN"]);
+}
+
 export function canAdmin(userRoles: string[] | undefined) {
   return hasRole(userRoles, ["ADMIN", "SUPER_ADMIN"]);
 }

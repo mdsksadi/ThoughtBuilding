@@ -53,16 +53,16 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Admin dashboard shell + RBAC gate
 - [x] Editorial review queue (approve/reject/request changes/publish)
 - [x] Review history + author notifications on decisions
-- [ ] User management
-- [ ] Category/tag management UI
-- [ ] Reports/moderation tools
+- [x] User management (basic status + role assignment UI/actions)
+- [x] Category/tag management UI (basic admin CRUD/cleanup)
+- [~] Reports/moderation tools (report status management UI; user report submission flow still pending)
 - [ ] Platform settings UI
 - [ ] Audit log viewer
 
 ## Phase 6 — Community Features
 - [~] Likes/bookmarks/follows/comments/replies (real DB actions). Comment moderation UI/reporting still pending
 - [~] Notifications generation for some events (follow/like/comment/reply/editorial). Expand coverage pending
-- [ ] Reporting flow
+- [ ] Reporting flow (user-facing submit report UI)
 - [ ] Writing challenges pages
 
 ## Phase 7 — Multilingual Features
@@ -90,4 +90,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added Phase 3/4 basics: reader dashboard nav, bookmarks, reading lists, following, notifications center, profile settings editor with local image uploads, article like/save/follow actions, and editor preview + local cover upload helper.
 - Added article comments/replies (signed-in posting, threaded display, owner/staff soft-delete) with notifications for article author and replied-to user.
 - Added basic reading history (signed-in article view tracking + dashboard history page).
+- Added admin basics: users (status/roles), categories/tags management, reports status queue, and admin navigation.
 - Runtime verification still pending in this environment (Node.js/Docker not installed).

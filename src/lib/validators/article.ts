@@ -25,7 +25,12 @@ export const articleEditorSchema = z.object({
   categoryId: z.string().cuid().optional().or(z.literal("")),
   language: articleLanguageSchema.default("EN"),
   tags: z.string().max(300).optional().or(z.literal("")), // comma-separated
-  coverImage: z.string().url().optional().or(z.literal("")),
+  coverImage: z
+    .string()
+    .max(500)
+    .optional()
+    .or(z.literal(""))
+    .refine((v) => !v || v.startsWith("/") || /^https?:\/\//.test(v), "Use a valid URL or a local /uploads/... path"),
   content: tiptapDocSchema,
   seoTitle: z.string().max(180).optional().or(z.literal("")),
   seoDescription: z.string().max(300).optional().or(z.literal("")),
