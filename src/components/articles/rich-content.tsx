@@ -1,4 +1,5 @@
 import React from "react";
+import Image from "next/image";
 
 type Node = {
   type?: string;
@@ -16,7 +17,8 @@ function renderMarks(text: string, marks: Node["marks"]) {
     else if (mark.type === "underline") out = <u>{out}</u>;
     else if (mark.type === "code") out = <code>{out}</code>;
     else if (mark.type === "link") {
-      const href = (mark.attrs?.href as string) || "#";
+      const rawHref = (mark.attrs?.href as string) || "#";
+      const href = /^(https?:|mailto:|\/)/i.test(rawHref) ? rawHref : "#";
       out = <a href={href} target="_blank" rel="noreferrer noopener">{out}</a>;
     }
   }
@@ -57,8 +59,11 @@ function RenderNode({ node, index }: { node: Node; index: number }) {
       return <br />;
     case "horizontalRule":
       return <hr />;
-    case "image":
-      return <img src={String(node.attrs?.src || "")} alt={String(node.attrs?.alt || "")} />;
+    case "image": {
+      const src = String(node.attrs?.src || "");
+      if (!/^(https?:\/\/|\/uploads\/)/i.test(src)) return null;
+      return <Image src={src} alt={String(node.attrs?.alt || "")} width={1200} height={800} unoptimized className="h-auto max-w-full rounded-xl" />;
+    }
     default:
       // Fallback: render children if unknown node
       return <>{children}</>;

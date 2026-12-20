@@ -17,6 +17,7 @@ type ArticleListItem = Prisma.ArticleGetPayload<{
 export const metadata: Metadata = {
   title: "Search",
   description: "Search articles, authors, and topics on ThoughtBuilding.",
+  robots: { index: false, follow: true },
 };
 
 export default async function SearchPage({ searchParams }: Props) {

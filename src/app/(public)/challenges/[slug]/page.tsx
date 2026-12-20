@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { auth } from "@/lib/auth";
@@ -9,6 +10,21 @@ import { SubmitArticleForm } from "@/components/challenges/submit-article-form";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { slug: string } };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const challenge = await prisma.writingChallenge.findUnique({
+    where: { slug: params.slug },
+    select: { title: true, description: true, theme: true, isActive: true },
+  });
+  if (!challenge || !challenge.isActive) return { title: "Challenge not found", robots: { index: false, follow: false } };
+  const description = challenge.description || challenge.theme || `Join the ${challenge.title} writing challenge on ThoughtBuilding.`;
+  return {
+    title: challenge.title,
+    description: description.slice(0, 300),
+    alternates: { canonical: `/challenges/${params.slug}` },
+    openGraph: { type: "article", title: challenge.title, description: description.slice(0, 300) },
+  };
+}
 
 export default async function ChallengePage({ params }: Props) {
   const [challenge, session] = await Promise.all([

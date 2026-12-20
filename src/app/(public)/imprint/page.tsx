@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Legal notice",
+  description: "Legal notice and operator information for ThoughtBuilding.",
+};
+
 export default function ImprintPage() {
   return (
     <main className="mx-auto max-w-3xl px-4 py-10 sm:px-6 prose-article">

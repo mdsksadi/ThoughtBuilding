@@ -32,6 +32,17 @@ export const metadata: Metadata = {
   },
   description: "A global multilingual writing community. Build thoughts. Share ideas.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL || "http://localhost:3000"),
+  openGraph: {
+    type: "website",
+    siteName: "ThoughtBuilding",
+    title: "ThoughtBuilding",
+    description: "A global multilingual writing community. Build thoughts. Share ideas.",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "ThoughtBuilding",
+    description: "A global multilingual writing community. Build thoughts. Share ideas.",
+  },
 };
 
 export default async function RootLayout({ children }: { children: React.ReactNode }) {

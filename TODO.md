@@ -78,7 +78,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 ## Phase 9 — Testing and Documentation
 - [~] Initial unit coverage for account validation, RBAC helpers, admin-action authorization, editorial-review workflow, and article utilities (ranking integration tests pending)
 - [~] Security hardening pass (image signature/path checks and protected layouts added; broader threat-model pass pending)
-- [ ] Performance/SEO pass
+- [~] Performance/SEO pass (expanded metadata/canonicals, search noindex, challenge sitemap entries, and optimized rich-content image rendering; larger-scale profiling remains)
 - [x] Backup/restore docs (Postgres + local uploads scripts and restore guidance)
 - [x] Future self-hosting guide (production configuration and operations checklist)
 
@@ -107,4 +107,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Audited server-action boundaries: preference reads now resolve only the signed-in user's data; staff comment deletion is audited; privileged admin mutations and their audit records are atomic, and SUPER_ADMIN changes are restricted/protected.
 - Added server-action authorization regression tests for anonymous/admin-only category mutations and SUPER_ADMIN role assignment restrictions.
 - Added editorial-review action tests covering reviewer authorization and atomic publish/review/audit behavior.
+- Expanded SEO metadata for homepage, legal pages, and challenge details; excluded parameterized search pages from indexing and added active challenges to the sitemap. Rich-content images now use Next Image and links reject unsafe schemes.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { getTranslations } from "next-intl/server";
 import { ArrowRight, ArrowUpRight } from "lucide-react";
@@ -6,6 +7,11 @@ import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
+export const metadata: Metadata = {
+  title: "ThoughtBuilding — Build thoughts. Share ideas.",
+  description: "Discover thoughtful essays, ideas, and stories from a global English and Bengali writing community.",
+  alternates: { canonical: "/" },
+};
 
 async function getHomeData() {
   const [latest, categories, authors] = await Promise.all([
