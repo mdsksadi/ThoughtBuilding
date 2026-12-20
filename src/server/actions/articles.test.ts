@@ -8,6 +8,8 @@ const mocks = vi.hoisted(() => ({
   articleUpdate: vi.fn(),
   reviewCreate: vi.fn(),
   auditCreate: vi.fn(),
+  notificationCreateMany: vi.fn(),
+  findFollowers: vi.fn(),
   shouldNotify: vi.fn(),
   revalidatePath: vi.fn(),
 }));
@@ -36,13 +38,16 @@ describe("editorial review workflow action", () => {
         article: { update: mocks.articleUpdate },
         editorialReview: { create: mocks.reviewCreate },
         auditLog: { create: mocks.auditCreate },
-        notification: { create: vi.fn() },
+        follow: { findMany: mocks.findFollowers },
+        notification: { create: vi.fn(), createMany: mocks.notificationCreateMany },
       }),
     );
     mocks.shouldNotify.mockResolvedValue(false);
+    mocks.findFollowers.mockResolvedValue([{ followerId: "reader-1" }, { followerId: "reader-2" }]);
     mocks.findArticle.mockResolvedValue({
       id: articleId,
       authorId: "author-1",
+      title: "A story worth reading",
       slug: "reviewed-story",
       status: "UNDER_REVIEW",
       approvedAt: null,
@@ -87,5 +92,28 @@ describe("editorial review workflow action", () => {
         targetId: articleId,
       }),
     }));
+  });
+
+  it("notifies followers when an article is published, respecting their notification preferences", async () => {
+    mocks.auth.mockResolvedValue({ user: { id: "editor-1", roles: ["MODERATOR"] } });
+    mocks.canReview.mockReturnValue(true);
+    mocks.shouldNotify.mockImplementation(async (_userId: string, type: string) => type === "FOLLOWED_AUTHOR_PUBLISHED");
+
+    await expect(reviewArticle({ articleId, decision: "PUBLISHED" })).resolves.toMatchObject({ ok: true });
+
+    expect(mocks.findFollowers).toHaveBeenCalledWith({
+      where: { followingId: "author-1" },
+      select: { followerId: true },
+    });
+    expect(mocks.notificationCreateMany).toHaveBeenCalledWith({
+      data: ["reader-1", "reader-2"].map((userId) => ({
+        userId,
+        actorId: "editor-1",
+        type: "FOLLOWED_AUTHOR_PUBLISHED",
+        title: "An author you follow published an article",
+        body: "A story worth reading",
+        link: "/article/reviewed-story",
+      })),
+    });
   });
 });

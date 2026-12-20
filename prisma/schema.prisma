@@ -50,6 +50,7 @@ enum EditorialDecision {
 
 enum NotificationType {
   NEW_FOLLOWER
+  FOLLOWED_AUTHOR_PUBLISHED
   NEW_COMMENT
   COMMENT_REPLY
   ARTICLE_APPROVED

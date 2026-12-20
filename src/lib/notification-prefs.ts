@@ -5,7 +5,7 @@ export async function shouldNotify(userId: string, type: string) {
   if (!prefs) return true;
   if (["ARTICLE_APPROVED", "ARTICLE_REJECTED", "ARTICLE_CHANGES_REQUESTED"].includes(type)) return prefs.editorialEmails;
   if (["NEW_COMMENT", "COMMENT_REPLY"].includes(type)) return prefs.commentNotifications;
-  if (["NEW_FOLLOWER", "ARTICLE_MILESTONE"].includes(type)) return prefs.followerNotifications;
+  if (["NEW_FOLLOWER", "FOLLOWED_AUTHOR_PUBLISHED", "ARTICLE_MILESTONE"].includes(type)) return prefs.followerNotifications;
   if (["SYSTEM_ANNOUNCEMENT", "CHALLENGE_UPDATE"].includes(type)) return prefs.systemNotifications;
   return true;
 }

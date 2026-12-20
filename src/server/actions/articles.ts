@@ -287,12 +287,36 @@ export async function reviewArticle(input: unknown): Promise<ActionResult> {
         },
       });
     }
+
+    if (nextStatus === "PUBLISHED") {
+      const followers = await tx.follow.findMany({
+        where: { followingId: article.authorId },
+        select: { followerId: true },
+      });
+      const followerNotifications = [];
+      for (const follower of followers) {
+        if (await shouldNotify(follower.followerId, "FOLLOWED_AUTHOR_PUBLISHED")) {
+          followerNotifications.push({
+            userId: follower.followerId,
+            actorId: session.user.id,
+            type: "FOLLOWED_AUTHOR_PUBLISHED" as const,
+            title: "An author you follow published an article",
+            body: article.title,
+            link: `/article/${article.slug}`,
+          });
+        }
+      }
+      if (followerNotifications.length) {
+        await tx.notification.createMany({ data: followerNotifications });
+      }
+    }
   });
 
   revalidatePath("/admin");
   revalidatePath("/admin/reviews");
   revalidatePath(`/admin/reviews/${articleId}`);
   revalidatePath("/dashboard");
+  if (nextStatus === "PUBLISHED") revalidatePath("/dashboard/notifications");
   revalidatePath("/explore");
   revalidatePath(`/article/${article.slug}`);
   return { ok: true, message: "Review decision saved." };
