@@ -1,11 +1,13 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/seo";
 import { Button } from "@/components/ui/button";
+import { FollowButton } from "@/components/articles/follow-button";
 
 export const dynamic = "force-dynamic";
 type Props = { params: { username: string }; searchParams?: { page?: string } };
@@ -35,8 +37,13 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function AuthorProfilePage({ params, searchParams }: Props) {
   const { username } = params;
   const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
-  const user = await getAuthor(username);
+  const [user, session] = await Promise.all([getAuthor(username), auth().catch(() => null)]);
   if (!user || !user.profile || !user.profile.isPublic) notFound();
+
+  const viewerId = session?.user?.id;
+  const isFollowing = viewerId
+    ? await prisma.follow.findUnique({ where: { followerId_followingId: { followerId: viewerId, followingId: user.id } }, select: { id: true } }).then(Boolean).catch(() => false)
+    : false;
 
   const [total, articles] = await Promise.all([
     prisma.article.count({ where: { authorId: user.id, status: "PUBLISHED" } }).catch(() => 0),
@@ -62,6 +69,7 @@ export default async function AuthorProfilePage({ params, searchParams }: Props)
             <div className="mt-3 flex flex-wrap items-center gap-3">
               <h1 className="font-serif text-5xl font-semibold tracking-[-0.03em]">{user.profile.displayName || user.name}</h1>
               <Badge variant="outline">Level {user.authorScore?.level ?? 1}</Badge>
+              <FollowButton targetUserId={user.id} initialFollowing={isFollowing} disabled={viewerId === user.id} />
             </div>
             <p className="mt-3 text-muted-foreground">@{user.profile.username}{user.profile.profession ? ` · ${user.profile.profession}` : ""}</p>
             {user.profile.bio && <p className="mt-6 max-w-3xl text-lg leading-8 text-muted-foreground">{user.profile.bio}</p>}
@@ -71,6 +79,7 @@ export default async function AuthorProfilePage({ params, searchParams }: Props)
               <span><strong className="font-medium text-foreground">{user._count.following}</strong> following</span>
               {user.profile.country && <span>{user.profile.country}</span>}
             </div>
+            {!viewerId && <p className="mt-4 text-xs text-muted-foreground">Sign in to follow this author.</p>}
           </div>
         </div>
       </section>

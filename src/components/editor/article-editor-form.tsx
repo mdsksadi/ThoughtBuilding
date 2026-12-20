@@ -4,6 +4,7 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { RichTextEditor } from "@/components/editor/rich-text-editor";
+import { RichContent } from "@/components/articles/rich-content";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -39,6 +40,7 @@ export function ArticleEditorForm({
 }) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
+  const [showPreview, setShowPreview] = useState(false);
   const [form, setForm] = useState<ArticleFormInitial>(
     initial ?? {
       title: "",
@@ -114,9 +116,24 @@ export function ArticleEditorForm({
               <Input id="subtitle" value={form.subtitle} onChange={(e) => setForm({ ...form, subtitle: e.target.value })} placeholder="Optional subtitle" />
             </div>
             <div className="space-y-2">
-              <Label>Content</Label>
+              <div className="flex items-center justify-between gap-3">
+                <Label>Content</Label>
+                <Button type="button" variant="ghost" size="sm" onClick={() => setShowPreview((v) => !v)}>
+                  {showPreview ? "Hide preview" : "Show preview"}
+                </Button>
+              </div>
               <RichTextEditor value={form.content} onChange={(content) => setForm({ ...form, content })} />
             </div>
+            {showPreview && (
+              <div className="rounded-[var(--radius)] border border-border bg-background p-5">
+                <p className="mb-4 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">Preview</p>
+                <h2 className="font-serif text-4xl font-semibold tracking-[-0.02em]">{form.title || "Untitled draft"}</h2>
+                {form.subtitle && <p className="mt-3 text-lg text-muted-foreground">{form.subtitle}</p>}
+                <div className="mt-6">
+                  <RichContent doc={form.content} />
+                </div>
+              </div>
+            )}
           </CardContent>
         </Card>
 
@@ -159,9 +176,9 @@ export function ArticleEditorForm({
               <p className="text-xs text-muted-foreground">Comma-separated. Up to 10 tags.</p>
             </div>
             <div className="space-y-2">
-              <Label htmlFor="coverImage">Cover image URL</Label>
-              <Input id="coverImage" value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} placeholder="/uploads/cover.jpg or https://..." />
-              <p className="text-xs text-muted-foreground">Local upload handling will be added; URL works for now.</p>
+              <Label htmlFor="coverImage">Cover image URL / local path</Label>
+              <Input id="coverImage" value={form.coverImage} onChange={(e) => setForm({ ...form, coverImage: e.target.value })} placeholder="/uploads/covers/cover.jpg or https://..." />
+              <p className="text-xs text-muted-foreground">Upload a file in Profile settings or paste a local `/uploads/...` path / URL.</p>
             </div>
             <div className="space-y-2">
               <Label htmlFor="excerpt">Excerpt</Label>

@@ -1,12 +1,15 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
 import { absoluteUrl } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 import { RichContent } from "@/components/articles/rich-content";
 import { ShareActions } from "@/components/articles/share-actions";
+import { BookmarkButton } from "@/components/articles/bookmark-button";
+import { LikeButton } from "@/components/articles/like-button";
 
 export const dynamic = "force-dynamic";
 
@@ -20,6 +23,7 @@ async function getArticle(slug: string) {
         author: { include: { profile: true } },
         category: true,
         tags: { include: { tag: true } },
+        _count: { select: { likes: true, comments: true, bookmarks: true } },
       },
     })
     .catch(() => null);
@@ -62,9 +66,17 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ArticlePage({ params }: Props) {
   const { slug } = params;
-  const article = await getArticle(slug);
+  const [article, session] = await Promise.all([getArticle(slug), auth().catch(() => null)]);
 
   if (!article || article.status !== "PUBLISHED") notFound();
+
+  const viewerId = session?.user?.id;
+  const [liked, bookmarked] = viewerId
+    ? await Promise.all([
+        prisma.like.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false),
+        prisma.bookmark.findUnique({ where: { articleId_userId: { articleId: article.id, userId: viewerId } }, select: { id: true } }).then(Boolean).catch(() => false),
+      ])
+    : [false, false];
 
   const authorName = article.author.profile?.displayName || article.author.name || "Author";
   const authorHref = article.author.profile?.username ? `/author/${article.author.profile.username}` : undefined;
@@ -130,6 +142,11 @@ export default async function ArticlePage({ params }: Props) {
             <span>{article.publishedAt ? formatDate(article.publishedAt) : ""}</span>
             <span className="h-3 w-px bg-border" />
             <span>{article.readingTimeMin} min read</span>
+          </div>
+          <div className="mt-6 flex flex-wrap items-center gap-2">
+            <LikeButton articleId={article.id} initialLiked={liked} initialCount={article._count.likes} />
+            <BookmarkButton articleId={article.id} initialBookmarked={bookmarked} />
+            {!viewerId && <p className="text-xs text-muted-foreground">Sign in to like or save this article.</p>}
           </div>
         </div>
 

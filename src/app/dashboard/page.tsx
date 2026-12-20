@@ -25,7 +25,7 @@ export default async function DashboardPage() {
   const session = await auth();
   if (!session?.user?.id) redirect("/auth/sign-in?callbackUrl=/dashboard");
 
-  const [articles, counts] = await Promise.all([
+  const [articles, counts, bookmarkCount, followingCount, unreadNotifications] = await Promise.all([
     prisma.article.findMany({
       where: { authorId: session.user.id },
       orderBy: { updatedAt: "desc" },
@@ -37,6 +37,9 @@ export default async function DashboardPage() {
       where: { authorId: session.user.id },
       _count: { _all: true },
     }),
+    prisma.bookmark.count({ where: { userId: session.user.id } }).catch(() => 0),
+    prisma.follow.count({ where: { followerId: session.user.id } }).catch(() => 0),
+    prisma.notification.count({ where: { userId: session.user.id, isRead: false } }).catch(() => 0),
   ]);
 
   const countMap = Object.fromEntries(counts.map((c) => [c.status, c._count._all]));
@@ -55,7 +58,7 @@ export default async function DashboardPage() {
         <div>
           <p className="text-sm font-medium text-primary">Dashboard</p>
           <h1 className="mt-2 font-serif text-4xl font-semibold tracking-tight">Welcome, {session.user.name || "Writer"}</h1>
-          <p className="mt-3 text-muted-foreground">Manage your drafts, submissions, and published stories.</p>
+          <p className="mt-3 text-muted-foreground">Manage your drafts, submissions, reading, and profile.</p>
         </div>
         <div className="flex flex-wrap gap-2">
           {isReviewer && <Button variant="outline" asChild><Link href="/admin/reviews">Review queue</Link></Button>}
@@ -67,6 +70,29 @@ export default async function DashboardPage() {
         {stats.map(([label, value]) => (
           <Card key={label}><CardContent className="p-5"><p className="text-sm text-muted-foreground">{label}</p><p className="mt-2 text-3xl font-semibold">{value}</p></CardContent></Card>
         ))}
+      </div>
+
+      <div className="mb-8 grid gap-4 md:grid-cols-3">
+        <Link href="/dashboard/bookmarks" className="rounded-[var(--radius)] border border-border bg-card p-5 transition-colors hover:bg-muted/30">
+          <p className="text-sm text-muted-foreground">Bookmarks</p>
+          <p className="mt-2 text-2xl font-semibold">{bookmarkCount}</p>
+          <p className="mt-2 text-sm text-muted-foreground">Saved articles to read later</p>
+        </Link>
+        <Link href="/dashboard/following" className="rounded-[var(--radius)] border border-border bg-card p-5 transition-colors hover:bg-muted/30">
+          <p className="text-sm text-muted-foreground">Following</p>
+          <p className="mt-2 text-2xl font-semibold">{followingCount}</p>
+          <p className="mt-2 text-sm text-muted-foreground">Authors you follow</p>
+        </Link>
+        <Link href="/dashboard/notifications" className="rounded-[var(--radius)] border border-border bg-card p-5 transition-colors hover:bg-muted/30">
+          <p className="text-sm text-muted-foreground">Notifications</p>
+          <p className="mt-2 text-2xl font-semibold">{unreadNotifications}</p>
+          <p className="mt-2 text-sm text-muted-foreground">Unread updates</p>
+        </Link>
+      </div>
+
+      <div className="mb-8 flex flex-wrap gap-2">
+        <Button variant="outline" asChild><Link href="/dashboard/reading-lists">Reading lists</Link></Button>
+        <Button variant="outline" asChild><Link href="/dashboard/profile">Profile settings</Link></Button>
       </div>
 
       {isReviewer && (

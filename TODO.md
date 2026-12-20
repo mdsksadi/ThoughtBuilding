@@ -32,22 +32,22 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Share actions / OG metadata / canonical URLs (basic share links/copy + article OG)
 
 ## Phase 3 — Reader Dashboard
-- [ ] Reader dashboard shell
-- [ ] Bookmarks and reading lists
-- [ ] Following authors
+- [x] Reader dashboard shell (basic nav + dashboard sections)
+- [x] Bookmarks and reading lists (basic create/add/remove/delete + saved list page)
+- [x] Following authors (follow toggle + following list page)
 - [ ] Reading history
-- [ ] Notifications center + preferences
+- [~] Notifications center (basic list/read/read-all). Preferences pending
 
 ## Phase 4 — Author Dashboard
 - [x] Author dashboard shell (basic)
 - [x] Rich text editor (Tiptap) for create/edit
 - [x] Draft save + submit for review
 - [x] Author article list with statuses
-- [ ] Draft autosave and preview mode
-- [ ] Cover image local upload (file storage)
+- [~] Draft preview mode added (manual save). Autosave pending
+- [x] Cover image local upload (file storage to public/uploads)
 - [ ] Revisions diff/history UI
 - [ ] Author analytics
-- [ ] Profile settings editor
+- [x] Profile settings editor (basic profile + local avatar/cover upload)
 
 ## Phase 5 — Admin Dashboard
 - [x] Admin dashboard shell + RBAC gate
@@ -60,8 +60,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [ ] Audit log viewer
 
 ## Phase 6 — Community Features
-- [ ] Likes/bookmarks/comments/replies (real DB actions)
-- [ ] Notifications generation for social events
+- [~] Likes/bookmarks/follows (real DB actions). Comments/replies pending
+- [~] Notifications generation for some events (follow/like/editorial). Expand coverage pending
 - [ ] Reporting flow
 - [ ] Writing challenges pages
 
@@ -87,4 +87,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 
 ## Notes (latest pass)
 - Added Explore/Search filters + pagination, article share actions, related-articles section, dynamic sitemap entries, and per-page metadata for key public pages.
+- Added Phase 3/4 basics: reader dashboard nav, bookmarks, reading lists, following, notifications center, profile settings editor with local image uploads, article like/save/follow actions, and editor preview + local cover upload helper.
 - Runtime verification still pending in this environment (Node.js/Docker not installed).
