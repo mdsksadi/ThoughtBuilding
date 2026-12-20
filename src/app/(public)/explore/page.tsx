@@ -1,7 +1,5 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
 
 export const dynamic = "force-dynamic";
@@ -15,36 +13,32 @@ export default async function ExplorePage() {
   }).catch(() => []);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-primary">Explore</p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold tracking-tight">Discover thoughtful writing</h1>
-        <p className="mt-3 max-w-2xl text-muted-foreground">Browse the latest published articles from the ThoughtBuilding community.</p>
+    <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mb-10 border-b border-border/80 pb-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Explore</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">Discover thoughtful writing</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Essays, ideas, and stories from the ThoughtBuilding community.</p>
       </div>
-      <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
-        {articles.map((article) => (
-          <Link key={article.id} href={`/article/${article.slug}`} className="group">
-            <Card className="h-full transition-all hover:-translate-y-0.5 hover:shadow-md">
-              <div className="aspect-[16/9] bg-gradient-to-br from-primary/10 via-muted to-accent" />
-              <CardHeader>
-                <div className="mb-2 flex items-center gap-2">
-                  {article.category && <Badge variant="secondary">{article.category.name}</Badge>}
-                  <span className="text-xs text-muted-foreground">{article.language === "BN" ? "বাংলা" : "English"}</span>
-                </div>
-                <CardTitle className="font-serif text-2xl leading-snug group-hover:text-primary">{article.title}</CardTitle>
-                <CardDescription className="line-clamp-2">{article.subtitle || article.excerpt}</CardDescription>
-              </CardHeader>
-              <CardContent className="flex items-center justify-between text-sm text-muted-foreground">
-                <span>{article.author.profile?.displayName || article.author.name}</span>
-                <span>{article.publishedAt ? formatDate(article.publishedAt) : ""}</span>
-              </CardContent>
-            </Card>
+      <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
+        {articles.map((article, idx) => (
+          <Link key={article.id} href={`/article/${article.slug}`} className="group border-t border-foreground/15 pt-5">
+            <div className="flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
+              <span>{article.category?.name || "Article"}</span>
+              <span>{String(idx + 1).padStart(2, "0")}</span>
+            </div>
+            <h2 className="mt-5 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] group-hover:text-primary transition-colors">{article.title}</h2>
+            <p className="mt-4 line-clamp-3 text-[15px] leading-7 text-muted-foreground">{article.subtitle || article.excerpt}</p>
+            <div className="mt-6 flex items-center gap-3 text-sm text-muted-foreground">
+              <span className="text-foreground/80">{article.author.profile?.displayName || article.author.name}</span>
+              <span className="h-3 w-px bg-border" />
+              <span>{article.publishedAt ? formatDate(article.publishedAt) : ""}</span>
+            </div>
           </Link>
         ))}
         {articles.length === 0 && (
-          <Card className="border-dashed md:col-span-2 lg:col-span-3">
-            <CardContent className="p-10 text-center text-muted-foreground">No published articles yet. Seed the database or publish the first article.</CardContent>
-          </Card>
+          <div className="border border-dashed border-border px-6 py-14 text-center text-muted-foreground md:col-span-2 xl:col-span-3">
+            No published articles yet. Seed the database or publish the first article.
+          </div>
         )}
       </div>
     </main>

@@ -3,7 +3,6 @@ import { redirect } from "next/navigation";
 import { AuthError } from "next-auth";
 import { signIn } from "@/lib/auth";
 import { Button } from "@/components/ui/button";
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { PasswordInput } from "@/components/ui/password-input";
 import { Label } from "@/components/ui/label";
@@ -26,40 +25,60 @@ export default function SignInPage({ searchParams }: { searchParams?: { error?: 
   }
 
   return (
-    <main className="min-h-screen bg-muted/20 px-4 py-10">
-      <div className="mx-auto flex w-full max-w-md flex-col gap-6">
-        <Link href="/" className="mx-auto"><BrandMark /></Link>
-        <Card>
-          <CardHeader>
-            <CardTitle className="font-serif text-2xl">Welcome back</CardTitle>
-            <CardDescription>Sign in to continue to ThoughtBuilding.</CardDescription>
-          </CardHeader>
-          <CardContent>
+    <main className="min-h-screen bg-background px-4 py-8 sm:px-6 sm:py-10">
+      <div className="mx-auto grid min-h-[calc(100vh-5rem)] max-w-[1200px] overflow-hidden border border-border/80 bg-card lg:grid-cols-[1fr_1fr]">
+        <div className="hidden flex-col justify-between border-r border-border/70 bg-muted/20 p-10 dark:bg-muted/10 lg:flex">
+          <Link href="/"><BrandMark /></Link>
+          <div className="max-w-md">
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Welcome back</p>
+            <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.02] tracking-[-0.03em]">
+              Return to the conversation.
+            </h1>
+            <p className="mt-6 text-lg leading-8 text-muted-foreground">
+              Write, read, and build ideas with a community that values thoughtful publishing.
+            </p>
+          </div>
+          <p className="text-xs tracking-[0.08em] text-muted-foreground">ThoughtBuilding · English / বাংলা</p>
+        </div>
+
+        <div className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
+          <div className="w-full max-w-md">
+            <div className="mb-10 lg:hidden">
+              <Link href="/" className="inline-block"><BrandMark /></Link>
+            </div>
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Sign in</p>
+            <h2 className="mt-4 font-serif text-4xl font-semibold tracking-[-0.02em]">Welcome back</h2>
+            <p className="mt-3 leading-7 text-muted-foreground">Sign in to continue to ThoughtBuilding.</p>
+
             {searchParams?.error && (
-              <p className="mb-4 rounded-md border border-destructive/20 bg-destructive/5 px-3 py-2 text-sm text-destructive">
+              <p className="mt-6 border border-destructive/20 bg-destructive/5 px-4 py-3 text-sm text-destructive">
                 Invalid email or password.
               </p>
             )}
-            <form action={action} className="space-y-4">
+
+            <form action={action} className="mt-8 space-y-5">
               <input type="hidden" name="callbackUrl" value={searchParams?.callbackUrl || "/dashboard"} />
               <div className="space-y-2">
-                <Label htmlFor="email">Email</Label>
+                <Label htmlFor="email" className="text-[13px]">Email</Label>
                 <Input id="email" name="email" type="email" required placeholder="you@example.com" />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password">Password</Label>
+                <Label htmlFor="password" className="text-[13px]">Password</Label>
                 <PasswordInput id="password" name="password" required minLength={8} />
               </div>
-              <Button type="submit" className="w-full">Sign in</Button>
+              <Button type="submit" className="h-11 w-full">Sign in</Button>
             </form>
-            <p className="mt-4 text-sm text-muted-foreground">
-              No account? <Link href="/auth/sign-up" className="text-primary underline underline-offset-4">Create one</Link>
-            </p>
-            <p className="mt-2 text-xs text-muted-foreground">
-              Local demo: admin@thoughtbuilding.local / Admin12345!
-            </p>
-          </CardContent>
-        </Card>
+
+            <div className="mt-8 border-t border-border/70 pt-6">
+              <p className="text-sm text-muted-foreground">
+                No account? <Link href="/auth/sign-up" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Create one</Link>
+              </p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                Local demo: <span className="text-foreground/80">admin@thoughtbuilding.local</span> / <span className="text-foreground/80">Admin12345!</span>
+              </p>
+            </div>
+          </div>
+        </div>
       </div>
     </main>
   );

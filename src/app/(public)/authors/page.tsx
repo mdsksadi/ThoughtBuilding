@@ -1,6 +1,5 @@
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
-import { Card, CardContent } from "@/components/ui/card";
 
 export const dynamic = "force-dynamic";
 
@@ -13,34 +12,30 @@ export default async function AuthorsPage() {
   }).catch(() => []);
 
   return (
-    <main className="mx-auto max-w-7xl px-4 py-10 sm:px-6">
-      <div className="mb-8">
-        <p className="text-sm font-medium text-primary">Authors</p>
-        <h1 className="mt-2 font-serif text-4xl font-semibold tracking-tight">Meet the community</h1>
-        <p className="mt-3 text-muted-foreground">Writers building thoughtful ideas on ThoughtBuilding.</p>
+    <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
+      <div className="mb-10 border-b border-border/80 pb-8">
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Authors</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">The voices behind the ideas</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Writers, thinkers, and storytellers building ThoughtBuilding.</p>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="grid gap-x-10 gap-y-0 md:grid-cols-2 xl:grid-cols-3">
         {authors.map((u) => (
-          <Link key={u.id} href={`/author/${u.profile?.username || u.id}`}>
-            <Card className="h-full transition-colors hover:border-primary/30">
-              <CardContent className="p-5">
-                <div className="flex items-center gap-3">
-                  <div className="grid h-11 w-11 place-items-center rounded-full bg-primary/10 font-serif font-semibold text-primary">
-                    {(u.profile?.displayName || u.name || "A").slice(0, 1).toUpperCase()}
-                  </div>
-                  <div className="min-w-0">
-                    <p className="truncate font-medium">{u.profile?.displayName || u.name}</p>
-                    <p className="truncate text-sm text-muted-foreground">@{u.profile?.username}</p>
-                  </div>
-                </div>
-                <p className="mt-3 line-clamp-2 text-sm text-muted-foreground">{u.profile?.bio || "Writer on ThoughtBuilding."}</p>
-                <div className="mt-4 flex gap-4 text-xs text-muted-foreground">
-                  <span>{u._count.articles} articles</span>
-                  <span>{u._count.followers} followers</span>
-                  <span>Level {u.authorScore?.level ?? 1}</span>
-                </div>
-              </CardContent>
-            </Card>
+          <Link key={u.id} href={`/author/${u.profile?.username || u.id}`} className="group border-t border-border/70 py-7">
+            <div className="flex items-start gap-4">
+              <div className="grid h-12 w-12 shrink-0 place-items-center rounded-full border border-border bg-background font-serif text-lg text-foreground/80">
+                {(u.profile?.displayName || u.name || "A").slice(0, 1).toUpperCase()}
+              </div>
+              <div className="min-w-0">
+                <p className="font-serif text-3xl font-semibold tracking-[-0.01em] transition-colors group-hover:text-primary">
+                  {u.profile?.displayName || u.name}
+                </p>
+                <p className="mt-1 text-sm text-muted-foreground">@{u.profile?.username}</p>
+                <p className="mt-4 line-clamp-2 text-[15px] leading-7 text-muted-foreground">{u.profile?.bio || "Writer on ThoughtBuilding."}</p>
+                <p className="mt-4 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
+                  {u._count.articles} articles · {u._count.followers} followers · Level {u.authorScore?.level ?? 1}
+                </p>
+              </div>
+            </div>
           </Link>
         ))}
       </div>
