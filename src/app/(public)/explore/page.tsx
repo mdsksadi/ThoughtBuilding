@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
@@ -30,6 +31,7 @@ type ArticleListItem = Prisma.ArticleGetPayload<{
 }>;
 
 export default async function ExplorePage({ searchParams }: Props) {
+  const t = await getTranslations("explorePage");
   const q = (searchParams?.q || "").trim();
   const category = (searchParams?.category || "").trim();
   const language = (searchParams?.language || "").trim();
@@ -90,56 +92,56 @@ export default async function ExplorePage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-10 border-b border-border/80 pb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Explore</p>
-        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">Discover thoughtful writing</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Essays, ideas, and stories from the ThoughtBuilding community.</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("eyebrow")}</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">{t("title")}</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
       </div>
 
       <form action="/explore" className="mb-10 grid gap-3 border-b border-border/70 pb-8 md:grid-cols-[1fr_220px_180px_180px_auto] md:items-end">
         <div className="space-y-2">
-          <label htmlFor="q" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Search</label>
-          <Input id="q" name="q" defaultValue={q} placeholder="Search articles..." />
+          <label htmlFor="q" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("search")}</label>
+          <Input id="q" name="q" defaultValue={q} placeholder={t("searchPlaceholder")} />
         </div>
         <div className="space-y-2">
-          <label htmlFor="category" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Category</label>
+          <label htmlFor="category" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("category")}</label>
           <select id="category" name="category" defaultValue={category} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="">All categories</option>
+            <option value="">{t("allCategories")}</option>
             {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
           </select>
         </div>
         <div className="space-y-2">
-          <label htmlFor="language" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Language</label>
+          <label htmlFor="language" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("language")}</label>
           <select id="language" name="language" defaultValue={language} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="">All languages</option>
-            <option value="EN">English</option>
-            <option value="BN">বাংলা</option>
+            <option value="">{t("allLanguages")}</option>
+            <option value="EN">{t("english")}</option>
+            <option value="BN">{t("bengali")}</option>
           </select>
         </div>
         <div className="space-y-2">
-          <label htmlFor="sort" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">Sort</label>
+          <label htmlFor="sort" className="text-[11px] uppercase tracking-[0.14em] text-muted-foreground">{t("sort")}</label>
           <select id="sort" name="sort" defaultValue={sort} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="latest">Latest</option>
-            <option value="oldest">Oldest</option>
-            <option value="most_liked">Most liked</option>
-            <option value="most_read">Most read</option>
+            <option value="latest">{t("latest")}</option>
+            <option value="oldest">{t("oldest")}</option>
+            <option value="most_liked">{t("mostLiked")}</option>
+            <option value="most_read">{t("mostRead")}</option>
           </select>
         </div>
         <div className="flex gap-2">
-          <Button type="submit">Apply</Button>
-          {(q || category || language || (sort && sort !== "latest")) && <Button type="button" variant="ghost" asChild><Link href="/explore">Reset</Link></Button>}
+          <Button type="submit">{t("apply")}</Button>
+          {(q || category || language || (sort && sort !== "latest")) && <Button type="button" variant="ghost" asChild><Link href="/explore">{t("reset")}</Link></Button>}
         </div>
       </form>
 
       <div className="mb-6 flex items-center justify-between gap-4 text-sm text-muted-foreground">
-        <p>{total} published article{total === 1 ? "" : "s"}</p>
-        <p>Page {page} of {totalPages}</p>
+        <p>{t("articleCount", { count: total })}</p>
+        <p>{t("page", { page, total: totalPages })}</p>
       </div>
 
       <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         {articles.map((article, idx) => (
           <Link key={article.id} href={`/article/${article.slug}`} className="group border-t border-foreground/15 pt-5">
             <div className="flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
-              <span>{article.category?.name || "Article"}</span>
+              <span>{article.category?.name || t("articleFallback")}</span>
               <span>{String((page - 1) * PAGE_SIZE + idx + 1).padStart(2, "0")}</span>
             </div>
             <h2 className="mt-5 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] group-hover:text-primary transition-colors">{article.title}</h2>
@@ -155,7 +157,7 @@ export default async function ExplorePage({ searchParams }: Props) {
         ))}
         {articles.length === 0 && (
           <div className="border border-dashed border-border px-6 py-14 text-center text-muted-foreground md:col-span-2 xl:col-span-3">
-            No published articles found. Try adjusting your filters.
+            {t("noResults")}
           </div>
         )}
       </div>
@@ -163,11 +165,11 @@ export default async function ExplorePage({ searchParams }: Props) {
       {totalPages > 1 && (
         <div className="mt-12 flex items-center justify-between border-t border-border/70 pt-6">
           <Button variant="outline" asChild>
-            <Link href={makeHref(page - 1)} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>Previous</Link>
+            <Link href={makeHref(page - 1)} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>{t("previous")}</Link>
           </Button>
-          <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
+          <p className="text-sm text-muted-foreground">{t("page", { page, total: totalPages })}</p>
           <Button variant="outline" asChild>
-            <Link href={makeHref(page + 1)} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>Next</Link>
+            <Link href={makeHref(page + 1)} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>{t("next")}</Link>
           </Button>
         </div>
       )}

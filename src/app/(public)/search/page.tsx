@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { Prisma } from "@prisma/client";
 import { prisma } from "@/lib/prisma";
 import { Input } from "@/components/ui/input";
@@ -21,6 +22,7 @@ export const metadata: Metadata = {
 };
 
 export default async function SearchPage({ searchParams }: Props) {
+  const t = await getTranslations("searchPage");
   const q = (searchParams.q || "").trim();
   const category = (searchParams.category || "").trim();
   const language = (searchParams.language || "").trim();
@@ -86,36 +88,36 @@ export default async function SearchPage({ searchParams }: Props) {
   return (
     <main className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="border-b border-border/80 pb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Search</p>
-        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em]">Find ideas worth reading</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Search articles, authors, and topics across ThoughtBuilding.</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("eyebrow")}</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em]">{t("title")}</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{t("description")}</p>
         <form className="mt-8 grid gap-3 md:grid-cols-[1fr_200px_160px_160px_auto]" action="/search">
-          <Input name="q" defaultValue={q} placeholder="Search articles, authors, topics..." />
+          <Input name="q" defaultValue={q} placeholder={t("placeholder")} />
           <select name="category" defaultValue={category} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="">All categories</option>
+            <option value="">{t("allCategories")}</option>
             {categories.map((c) => <option key={c.id} value={c.slug}>{c.name}</option>)}
           </select>
           <select name="language" defaultValue={language} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="">All languages</option>
-            <option value="EN">English</option>
-            <option value="BN">বাংলা</option>
+            <option value="">{t("allLanguages")}</option>
+            <option value="EN">{t("english")}</option>
+            <option value="BN">{t("bengali")}</option>
           </select>
           <select name="sort" defaultValue={sort} className="flex h-10 w-full rounded-[var(--radius)] border border-input bg-background px-3 py-2 text-sm">
-            <option value="latest">Latest</option>
-            <option value="oldest">Oldest</option>
-            <option value="most_liked">Most liked</option>
-            <option value="most_read">Most read</option>
+            <option value="latest">{t("latest")}</option>
+            <option value="oldest">{t("oldest")}</option>
+            <option value="most_liked">{t("mostLiked")}</option>
+            <option value="most_read">{t("mostRead")}</option>
           </select>
-          <Button type="submit">Search</Button>
+          <Button type="submit">{t("submit")}</Button>
         </form>
       </div>
 
       <div className="mt-10">
-        {q && <p className="mb-6 text-sm text-muted-foreground">{total} result{total === 1 ? "" : "s"} for “{q}”</p>}
+        {q && <p className="mb-6 text-sm text-muted-foreground">{t("resultCount", { count: total, query: q })}</p>}
         <div className="space-y-0">
           {articles.map((article: any) => (
             <Link key={article.id} href={`/article/${article.slug}`} className="group block border-t border-border/70 py-7">
-              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{article.category?.name || "Article"}</p>
+              <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{article.category?.name || t("articleFallback")}</p>
               <h2 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em] group-hover:text-primary transition-colors">{article.title}</h2>
               <p className="mt-3 max-w-3xl line-clamp-2 text-[15px] leading-7 text-muted-foreground">{article.subtitle || article.excerpt}</p>
               <p className="mt-4 text-sm text-muted-foreground">
@@ -124,18 +126,18 @@ export default async function SearchPage({ searchParams }: Props) {
             </Link>
           ))}
         </div>
-        {q && articles.length === 0 && <p className="border-t border-border/70 py-8 text-muted-foreground">No results found.</p>}
-        {!q && <p className="border-t border-border/70 py-8 text-muted-foreground">Type a keyword to search published articles.</p>}
+        {q && articles.length === 0 && <p className="border-t border-border/70 py-8 text-muted-foreground">{t("noResults")}</p>}
+        {!q && <p className="border-t border-border/70 py-8 text-muted-foreground">{t("prompt")}</p>}
       </div>
 
       {q && totalPages > 1 && (
         <div className="mt-10 flex items-center justify-between border-t border-border/70 pt-6">
           <Button variant="outline" asChild>
-            <Link href={makeHref(page - 1)} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>Previous</Link>
+            <Link href={makeHref(page - 1)} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>{t("previous")}</Link>
           </Button>
-          <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
+          <p className="text-sm text-muted-foreground">{t("page", { page, total: totalPages })}</p>
           <Button variant="outline" asChild>
-            <Link href={makeHref(page + 1)} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>Next</Link>
+            <Link href={makeHref(page + 1)} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>{t("next")}</Link>
           </Button>
         </div>
       )}
