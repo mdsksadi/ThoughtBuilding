@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { registerUser } from "@/server/actions/auth";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -12,6 +13,7 @@ import { BrandMark } from "@/components/branding/brand-mark";
 import { toast } from "sonner";
 
 export default function SignUpPage() {
+  const t = useTranslations("auth");
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [form, setForm] = useState({ name: "", email: "", username: "", password: "" });
@@ -22,15 +24,15 @@ export default function SignUpPage() {
         <div className="hidden flex-col justify-between border-r border-border/70 bg-muted/20 p-10 dark:bg-muted/10 lg:flex">
           <Link href="/"><BrandMark /></Link>
           <div className="max-w-md">
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Join ThoughtBuilding</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("joinEyebrow")}</p>
             <h1 className="mt-5 font-serif text-5xl font-semibold leading-[1.02] tracking-[-0.03em]">
-              A place for ideas with substance.
+              {t("joinTitle")}
             </h1>
             <p className="mt-6 text-lg leading-8 text-muted-foreground">
-              Create your profile, publish in English or বাংলা, and grow with a thoughtful global readership.
+              {t("joinDescription")}
             </p>
             <div className="mt-10 space-y-4 text-sm text-foreground/80">
-              {["Editorial quality and trust", "Multilingual publishing", "A community built around ideas"].map((item) => (
+              {[t("benefitEditorial"), t("benefitMultilingual"), t("benefitCommunity")].map((item) => (
                 <div key={item} className="flex items-start gap-3">
                   <span className="mt-2 h-px w-4 bg-primary/60" />
                   <span>{item}</span>
@@ -38,7 +40,7 @@ export default function SignUpPage() {
               ))}
             </div>
           </div>
-          <p className="text-xs tracking-[0.08em] text-muted-foreground">ThoughtBuilding · English / বাংলা</p>
+          <p className="text-xs tracking-[0.08em] text-muted-foreground">{t("englishBengali")}</p>
         </div>
 
         <div className="flex items-center justify-center p-6 sm:p-10 lg:p-14">
@@ -46,9 +48,9 @@ export default function SignUpPage() {
             <div className="mb-10 lg:hidden">
               <Link href="/" className="inline-block"><BrandMark /></Link>
             </div>
-            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Create account</p>
-            <h2 className="mt-4 font-serif text-4xl font-semibold tracking-[-0.02em]">Join ThoughtBuilding</h2>
-            <p className="mt-3 leading-7 text-muted-foreground">Start building your voice and sharing ideas.</p>
+            <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("createAccount")}</p>
+            <h2 className="mt-4 font-serif text-4xl font-semibold tracking-[-0.02em]">{t("joinHeading")}</h2>
+            <p className="mt-3 leading-7 text-muted-foreground">{t("signupDescription")}</p>
 
             <form
               className="mt-8 space-y-5"
@@ -60,34 +62,34 @@ export default function SignUpPage() {
                     toast.error(res.error);
                     return;
                   }
-                  toast.success(res.message || "Account created.");
+                  toast.success(t("accountCreated"));
                   router.push("/auth/sign-in");
                 });
               }}
             >
               <div className="space-y-2">
-                <Label htmlFor="name" className="text-[13px]">Full name</Label>
+                <Label htmlFor="name" className="text-[13px]">{t("fullName")}</Label>
                 <Input id="name" value={form.name} onChange={(e) => setForm({ ...form, name: e.target.value })} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="username" className="text-[13px]">Username</Label>
+                <Label htmlFor="username" className="text-[13px]">{t("username")}</Label>
                 <Input id="username" value={form.username} onChange={(e) => setForm({ ...form, username: e.target.value })} required placeholder="your_name" />
-                <p className="text-xs text-muted-foreground">Lowercase letters, numbers, underscores.</p>
+                <p className="text-xs text-muted-foreground">{t("usernameHint")}</p>
               </div>
               <div className="space-y-2">
-                <Label htmlFor="email" className="text-[13px]">Email</Label>
+                <Label htmlFor="email" className="text-[13px]">{t("email")}</Label>
                 <Input id="email" type="email" value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} required />
               </div>
               <div className="space-y-2">
-                <Label htmlFor="password" className="text-[13px]">Password</Label>
+                <Label htmlFor="password" className="text-[13px]">{t("password")}</Label>
                 <PasswordInput id="password" minLength={8} value={form.password} onChange={(e) => setForm({ ...form, password: e.target.value })} required />
               </div>
-              <Button type="submit" className="h-11 w-full" disabled={pending}>{pending ? "Creating..." : "Create account"}</Button>
+              <Button type="submit" className="h-11 w-full" disabled={pending}>{pending ? t("creating") : t("createAccount")}</Button>
             </form>
 
             <div className="mt-8 border-t border-border/70 pt-6">
               <p className="text-sm text-muted-foreground">
-                Already have an account? <Link href="/auth/sign-in" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">Sign in</Link>
+                {t("alreadyAccount")} <Link href="/auth/sign-in" className="text-foreground underline decoration-border underline-offset-4 hover:decoration-foreground">{t("signInButton")}</Link>
               </p>
             </div>
           </div>
