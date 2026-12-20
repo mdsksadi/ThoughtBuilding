@@ -56,7 +56,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] User management (basic status + role assignment UI/actions)
 - [x] Category/tag management UI (basic admin CRUD/cleanup)
 - [~] Reports/moderation tools (report status UI + comment hide/unhide; expand workflows pending)
-- [ ] Platform settings UI
+- [x] Platform settings UI (site identity + ranking weights with validation/audit logging)
 - [x] Audit log viewer (basic recent activity list)
 
 ## Phase 6 — Community Features
@@ -95,4 +95,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added reporting flow (article/comment report dialog + server action) and moderation basics (comment hide/unhide, audit log viewer).
 - Added notification preferences (schema/migration + settings UI) and editor improvements (basic autosave for existing drafts + revision history list).
 - Added author analytics and database-backed writing challenges with public details, submission flow, and admin challenge creation.
+- Added admin platform settings for site identity/default locale and ranking weights, with validation and audit logging.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
