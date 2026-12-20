@@ -42,11 +42,14 @@ export async function createCategory(input: unknown): Promise<ActionResult<{ id:
   const slug = slugifyText(d.slug?.trim() || d.name);
   if (!slug) return { ok: false, error: "Slug could not be generated." };
   try {
-    const category = await prisma.category.create({
-      data: { name: d.name.trim(), slug, description: d.description?.trim() || null, sortOrder: d.sortOrder, isActive: d.isActive },
-      select: { id: true },
+    const category = await prisma.$transaction(async (tx) => {
+      const created = await tx.category.create({
+        data: { name: d.name.trim(), slug, description: d.description?.trim() || null, sortOrder: d.sortOrder, isActive: d.isActive },
+        select: { id: true },
+      });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.create", targetType: "CATEGORY", targetId: created.id, metadata: { slug, name: d.name.trim() } } });
+      return created;
     });
-    await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.create", targetType: "CATEGORY", targetId: category.id, metadata: { slug, name: d.name.trim() } } }).catch(() => null);
     revalidatePath("/admin/categories");
     revalidatePath("/categories");
     revalidatePath("/explore");
@@ -65,11 +68,13 @@ export async function updateCategory(categoryId: string, input: unknown): Promis
   const slug = slugifyText(d.slug?.trim() || d.name);
   if (!slug) return { ok: false, error: "Slug could not be generated." };
   try {
-    await prisma.category.update({
-      where: { id: categoryId },
-      data: { name: d.name.trim(), slug, description: d.description?.trim() || null, sortOrder: d.sortOrder, isActive: d.isActive },
+    await prisma.$transaction(async (tx) => {
+      await tx.category.update({
+        where: { id: categoryId },
+        data: { name: d.name.trim(), slug, description: d.description?.trim() || null, sortOrder: d.sortOrder, isActive: d.isActive },
+      });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.update", targetType: "CATEGORY", targetId: categoryId, metadata: { slug } } });
     });
-    await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.update", targetType: "CATEGORY", targetId: categoryId, metadata: { slug } } }).catch(() => null);
     revalidatePath("/admin/categories");
     revalidatePath("/categories");
     revalidatePath(`/category/${slug}`);
@@ -84,8 +89,10 @@ export async function deleteCategory(categoryId: string): Promise<ActionResult> 
   const guard = await requireAdmin();
   if (!guard.ok) return guard;
   try {
-    await prisma.category.delete({ where: { id: categoryId } });
-    await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.delete", targetType: "CATEGORY", targetId: categoryId } }).catch(() => null);
+    await prisma.$transaction(async (tx) => {
+      await tx.category.delete({ where: { id: categoryId } });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "category.delete", targetType: "CATEGORY", targetId: categoryId } });
+    });
     revalidatePath("/admin/categories");
     revalidatePath("/categories");
     revalidatePath("/explore");
@@ -99,8 +106,10 @@ export async function deleteTag(tagId: string): Promise<ActionResult> {
   const guard = await requireAdmin();
   if (!guard.ok) return guard;
   try {
-    await prisma.tag.delete({ where: { id: tagId } });
-    await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "tag.delete", targetType: "TAG", targetId: tagId } }).catch(() => null);
+    await prisma.$transaction(async (tx) => {
+      await tx.tag.delete({ where: { id: tagId } });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "tag.delete", targetType: "TAG", targetId: tagId } });
+    });
     revalidatePath("/admin/tags");
     return { ok: true, message: "Tag deleted." };
   } catch {
@@ -117,8 +126,22 @@ export async function setUserStatus(userId: string, status: string): Promise<Act
   if (userId === guard.session.user.id && parsed.data !== "ACTIVE") {
     return { ok: false, error: "You cannot deactivate your own account." };
   }
-  await prisma.user.update({ where: { id: userId }, data: { status: parsed.data } });
-  await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "user.status.update", targetType: "USER", targetId: userId, metadata: { status: parsed.data } } }).catch(() => null);
+  const target = await prisma.user.findUnique({
+    where: { id: userId },
+    select: { roles: { select: { role: { select: { name: true } } } } },
+  });
+  if (!target) return { ok: false, error: "User not found." };
+  if (target.roles.some(({ role }) => role.name === "SUPER_ADMIN") && !guard.session.user.roles.includes("SUPER_ADMIN")) {
+    return { ok: false, error: "Only a super administrator can change this account's status." };
+  }
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.user.update({ where: { id: userId }, data: { status: parsed.data } });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "user.status.update", targetType: "USER", targetId: userId, metadata: { status: parsed.data } } });
+    });
+  } catch {
+    return { ok: false, error: "Could not update user status." };
+  }
   revalidatePath("/admin/users");
   return { ok: true, message: "User status updated." };
 }
@@ -129,19 +152,34 @@ export async function toggleUserRole(userId: string, roleName: string, enabled: 
   if (!guard.ok) return guard;
   const parsed = roleSchema.safeParse(roleName);
   if (!parsed.success) return { ok: false, error: "Invalid role." };
+  if (typeof enabled !== "boolean") return { ok: false, error: "Invalid role operation." };
+  if (parsed.data === "SUPER_ADMIN" && !guard.session.user.roles.includes("SUPER_ADMIN")) {
+    return { ok: false, error: "Only a super administrator can change the SUPER_ADMIN role." };
+  }
   if (userId === guard.session.user.id && parsed.data === "SUPER_ADMIN" && !enabled) {
     return { ok: false, error: "You cannot remove your own SUPER_ADMIN role." };
   }
   const role = await prisma.role.findUnique({ where: { name: parsed.data }, select: { id: true } });
   if (!role) return { ok: false, error: "Role not found. Run database seed." };
 
-  if (enabled) {
-    await prisma.userRole.upsert({ where: { userId_roleId: { userId, roleId: role.id } }, update: {}, create: { userId, roleId: role.id, assignedBy: guard.session.user.id } });
-  } else {
-    await prisma.userRole.deleteMany({ where: { userId, roleId: role.id } });
+  try {
+    await prisma.$transaction(async (tx) => {
+      if (enabled) {
+        await tx.userRole.upsert({ where: { userId_roleId: { userId, roleId: role.id } }, update: {}, create: { userId, roleId: role.id, assignedBy: guard.session.user.id } });
+      } else {
+        if (parsed.data === "SUPER_ADMIN") {
+          const count = await tx.userRole.count({ where: { roleId: role.id } });
+          const assigned = await tx.userRole.count({ where: { userId, roleId: role.id } });
+          if (assigned && count <= 1) throw new Error("Cannot remove the last SUPER_ADMIN role.");
+        }
+        await tx.userRole.deleteMany({ where: { userId, roleId: role.id } });
+      }
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: enabled ? "user.role.assign" : "user.role.remove", targetType: "USER", targetId: userId, metadata: { role: parsed.data } } });
+    });
+  } catch (error) {
+    return { ok: false, error: error instanceof Error && error.message.includes("last SUPER_ADMIN") ? error.message : "Could not update user role." };
   }
 
-  await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: enabled ? "user.role.assign" : "user.role.remove", targetType: "USER", targetId: userId, metadata: { role: parsed.data } } }).catch(() => null);
   revalidatePath("/admin/users");
   return { ok: true, message: `Role ${enabled ? "assigned" : "removed"}.` };
 }
@@ -152,16 +190,22 @@ export async function updateReportStatus(reportId: string, status: string, resol
   if (!guard.ok) return guard;
   const parsed = reportStatusSchema.safeParse(status);
   if (!parsed.success) return { ok: false, error: "Invalid status." };
-  await prisma.report.update({
-    where: { id: reportId },
-    data: {
-      status: parsed.data,
-      handledById: guard.session.user.id,
-      resolution: resolution?.trim() || null,
-      resolvedAt: ["RESOLVED", "DISMISSED"].includes(parsed.data) ? new Date() : null,
-    },
-  });
-  await prisma.auditLog.create({ data: { actorId: guard.session.user.id, action: "report.status.update", targetType: "REPORT", targetId: reportId, metadata: { status: parsed.data } } }).catch(() => null);
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.report.update({
+        where: { id: reportId },
+        data: {
+          status: parsed.data,
+          handledById: guard.session.user.id,
+          resolution: resolution?.trim() || null,
+          resolvedAt: ["RESOLVED", "DISMISSED"].includes(parsed.data) ? new Date() : null,
+        },
+      });
+      await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "report.status.update", targetType: "REPORT", targetId: reportId, metadata: { status: parsed.data } } });
+    });
+  } catch {
+    return { ok: false, error: "Could not update report." };
+  }
   revalidatePath("/admin/reports");
   return { ok: true, message: "Report updated." };
 }

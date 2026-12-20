@@ -100,10 +100,27 @@ export async function deleteComment(commentId: string): Promise<ActionResult> {
   const isStaff = canModerate(session.user.roles);
   if (!isOwner && !isStaff) return { ok: false, error: "You cannot delete this comment." };
 
-  await prisma.comment.update({
-    where: { id: commentId },
-    data: { isDeleted: true, body: "[deleted]" },
-  });
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.comment.update({
+        where: { id: commentId },
+        data: { isDeleted: true, body: "[deleted]" },
+      });
+      if (isStaff) {
+        await tx.auditLog.create({
+          data: {
+            actorId: session.user.id,
+            action: "comment.delete",
+            targetType: "COMMENT",
+            targetId: commentId,
+            metadata: { articleId: comment.articleId, ownerDeleted: isOwner },
+          },
+        });
+      }
+    });
+  } catch {
+    return { ok: false, error: "Could not delete comment." };
+  }
 
   revalidatePath(`/article/${comment.article.slug}`);
   return { ok: true, message: "Comment deleted." };

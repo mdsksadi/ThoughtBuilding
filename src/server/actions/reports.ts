@@ -56,16 +56,22 @@ export async function setCommentHidden(commentId: string, hidden: boolean): Prom
   const comment = await prisma.comment.findUnique({ where: { id: commentId }, include: { article: { select: { slug: true } } } });
   if (!comment) return { ok: false, error: "Comment not found." };
 
-  await prisma.comment.update({ where: { id: commentId }, data: { isHidden: hidden } });
-  await prisma.auditLog.create({
-    data: {
-      actorId: session.user.id,
-      action: hidden ? "comment.hide" : "comment.unhide",
-      targetType: "COMMENT",
-      targetId: commentId,
-      metadata: { articleId: comment.articleId },
-    },
-  }).catch(() => null);
+  try {
+    await prisma.$transaction(async (tx) => {
+      await tx.comment.update({ where: { id: commentId }, data: { isHidden: hidden } });
+      await tx.auditLog.create({
+        data: {
+          actorId: session.user.id,
+          action: hidden ? "comment.hide" : "comment.unhide",
+          targetType: "COMMENT",
+          targetId: commentId,
+          metadata: { articleId: comment.articleId },
+        },
+      });
+    });
+  } catch {
+    return { ok: false, error: "Could not update comment visibility." };
+  }
 
   revalidatePath(`/article/${comment.article.slug}`);
   revalidatePath("/admin/reports");

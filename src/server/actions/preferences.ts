@@ -36,6 +36,8 @@ export async function updateNotificationPreferences(formData: FormData): Promise
   return { ok: true, message: "Notification preferences saved." };
 }
 
-export async function getNotificationPreferences(userId: string) {
-  return prisma.notificationPreference.findUnique({ where: { userId } }).catch(() => null);
+export async function getNotificationPreferences() {
+  const session = await auth();
+  if (!session?.user?.id) return null;
+  return prisma.notificationPreference.findUnique({ where: { userId: session.user.id } }).catch(() => null);
 }

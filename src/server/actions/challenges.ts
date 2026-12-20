@@ -33,10 +33,13 @@ export async function createChallenge(input: unknown): Promise<ActionResult> {
   const slug = slugifyText(d.slug || d.title);
   if (!slug) return { ok: false, error: "Could not create a challenge slug." };
   try {
-    const challenge = await prisma.writingChallenge.create({
-      data: { title: d.title, slug, description: d.description || null, theme: d.theme || null, startDate, endDate, isActive: d.isActive, createdById: session.user.id },
+    await prisma.$transaction(async (tx) => {
+      const challenge = await tx.writingChallenge.create({
+        data: { title: d.title, slug, description: d.description || null, theme: d.theme || null, startDate, endDate, isActive: d.isActive, createdById: session.user.id },
+        select: { id: true },
+      });
+      await tx.auditLog.create({ data: { actorId: session.user.id, action: "challenge.create", targetType: "CHALLENGE", targetId: challenge.id, metadata: { slug } } });
     });
-    await prisma.auditLog.create({ data: { actorId: session.user.id, action: "challenge.create", targetType: "CHALLENGE", targetId: challenge.id, metadata: { slug } } }).catch(() => null);
   } catch {
     return { ok: false, error: "Could not create challenge. The slug may already exist." };
   }

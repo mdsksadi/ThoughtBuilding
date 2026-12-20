@@ -17,8 +17,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Install dependencies and generate/apply first Prisma migrations in a Node-enabled environment
 - [x] Verify app boots locally end-to-end (db + migrate + dev + build + HTTP smoke)
 - [x] Add proper email verification + password reset flows (single-use expiring links, SMTP delivery, development console fallback)
-- [~] Add stronger RBAC guards/helpers for all server actions and route segments (dashboard/admin layouts gated; action-by-action audit pending)
-- [ ] Add audit logging coverage for all admin actions
+- [~] Add stronger RBAC guards/helpers for all server actions and route segments (dashboard/admin gates and mutation ownership checks in place; continued action-level test coverage pending)
+- [x] Add audit logging coverage for all admin actions (admin CRUD, user/status/role/report changes, challenge creation, article/translation review, comment moderation, and platform settings)
 
 ## Phase 2 — Public Website
 - [x] Public homepage foundation
@@ -104,4 +104,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added read-only earnings ledger dashboard, pure revenue-share calculation helper, and disabled provider interface; no live payment/payout operations are exposed.
 - Added SMTP-backed verification/reset email delivery, retaining a development console fallback and requiring SMTP in production.
 - Added PostgreSQL/uploads backup and restore scripts and operator docs for backup/restore and self-hosting; refreshed README status/setup instructions.
+- Audited server-action boundaries: preference reads now resolve only the signed-in user's data; staff comment deletion is audited; privileged admin mutations and their audit records are atomic, and SUPER_ADMIN changes are restricted/protected.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
