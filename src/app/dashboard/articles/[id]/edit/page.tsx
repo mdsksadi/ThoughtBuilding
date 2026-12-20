@@ -18,7 +18,7 @@ export default async function EditArticlePage({ params }: Props) {
       where: { id: params.id },
       include: {
         tags: { include: { tag: true } },
-        revisions: { orderBy: { createdAt: "desc" }, take: 10, select: { id: true, title: true, editorNote: true, createdAt: true } },
+        revisions: { orderBy: { createdAt: "desc" }, take: 10, select: { id: true, title: true, subtitle: true, excerpt: true, content: true, editorNote: true, createdAt: true } },
       },
     }),
     prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" }, select: { id: true, name: true } }),
@@ -40,10 +40,13 @@ export default async function EditArticlePage({ params }: Props) {
       <Card>
         <CardHeader>
           <CardTitle>Revision history</CardTitle>
-          <CardDescription>Recent saved snapshots (basic history; diff view pending).</CardDescription>
+          <CardDescription>Compare saved article snapshots with the current draft.</CardDescription>
         </CardHeader>
         <CardContent>
-          <RevisionHistory revisions={article.revisions} />
+          <RevisionHistory
+            revisions={article.revisions}
+            current={{ title: article.title, subtitle: article.subtitle, excerpt: article.excerpt, content: article.content }}
+          />
         </CardContent>
       </Card>
 

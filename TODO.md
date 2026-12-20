@@ -45,7 +45,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Author article list with statuses
 - [x] Draft preview mode + basic autosave (local editor autosave for existing drafts)
 - [x] Cover image local upload (file storage to public/uploads)
-- [~] Revisions history UI (basic list). Diff view pending
+- [x] Revisions history UI with saved snapshot vs current-draft diff
 - [x] Author analytics (basic per-author and per-article views/engagement dashboard)
 - [x] Profile settings editor (basic profile + local avatar/cover upload)
 
@@ -96,4 +96,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added notification preferences (schema/migration + settings UI) and editor improvements (basic autosave for existing drafts + revision history list).
 - Added author analytics and database-backed writing challenges with public details, submission flow, and admin challenge creation.
 - Added admin platform settings for site identity/default locale and ranking weights, with validation and audit logging.
+- Added selectable article revision comparisons with line-level content changes and excerpt/title context.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
