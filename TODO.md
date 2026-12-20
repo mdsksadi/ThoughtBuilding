@@ -17,7 +17,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Install dependencies and generate/apply first Prisma migrations in a Node-enabled environment
 - [x] Verify app boots locally end-to-end (db + migrate + dev + build + HTTP smoke)
 - [~] Add proper email verification + password reset flows (single-use expiring links; local console delivery; SMTP integration pending)
-- [ ] Add stronger RBAC guards/helpers for all server actions and route segments
+- [~] Add stronger RBAC guards/helpers for all server actions and route segments (dashboard/admin layouts gated; action-by-action audit pending)
 - [ ] Add audit logging coverage for all admin actions
 
 ## Phase 2 — Public Website
@@ -77,7 +77,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 
 ## Phase 9 — Testing and Documentation
 - [~] Initial unit coverage for account validation, RBAC helpers, and article utilities (workflow/ranking integration tests pending)
-- [ ] Security hardening pass
+- [~] Security hardening pass (image signature/path checks and protected layouts added; broader threat-model pass pending)
 - [ ] Performance/SEO pass
 - [ ] Backup/restore docs
 - [ ] Future self-hosting guide
@@ -100,4 +100,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added email verification and password reset flows with one-time hashed tokens, expiry, enumeration-safe recovery responses, and local console link delivery.
 - Added Vitest coverage for account validation, RBAC helpers, article text/excerpt/slug utilities; fixed edge-trim handling in generated slugs.
 - Added article translation workflow: authors can draft and submit translations of published work, reviewers can publish/request changes/reject, and readers can switch between published languages.
+- Hardened upload validation with file signature checks, size/folder allowlists, and safe image-reference validation; added dashboard/admin layout role gates and focused tests.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

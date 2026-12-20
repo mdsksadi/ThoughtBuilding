@@ -30,7 +30,12 @@ export const articleEditorSchema = z.object({
     .max(500)
     .optional()
     .or(z.literal(""))
-    .refine((v) => !v || v.startsWith("/") || /^https?:\/\//.test(v), "Use a valid URL or a local /uploads/... path"),
+    .refine(
+      (v) => !v
+        || /^https?:\/\/\S+$/i.test(v)
+        || (/^\/uploads\/[a-zA-Z0-9._/-]+$/.test(v) && !v.split("/").includes("..")),
+      "Use an HTTP(S) URL or a local /uploads/... path",
+    ),
   content: tiptapDocSchema,
   seoTitle: z.string().max(180).optional().or(z.literal("")),
   seoDescription: z.string().max(300).optional().or(z.literal("")),

@@ -6,6 +6,12 @@ const optionalUrl = z.preprocess(
   emptyToUndefined,
   z.string().url("Enter a valid URL").max(300).optional(),
 );
+const optionalImageReference = z.string().max(500).optional().or(z.literal("")).refine(
+  (value) => !value
+    || /^https?:\/\/\S+$/i.test(value)
+    || (/^\/uploads\/[a-zA-Z0-9._/-]+$/.test(value) && !value.split("/").includes("..")),
+  "Use an HTTP(S) URL or a local /uploads/... path",
+);
 
 export const profileSchema = z.object({
   name: z.string().min(2).max(80),
@@ -23,8 +29,8 @@ export const profileSchema = z.object({
   twitterUrl: optionalUrl.or(z.literal("")),
   linkedinUrl: optionalUrl.or(z.literal("")),
   githubUrl: optionalUrl.or(z.literal("")),
-  image: z.string().max(500).optional().or(z.literal("")),
-  coverImage: z.string().max(500).optional().or(z.literal("")),
+  image: optionalImageReference,
+  coverImage: optionalImageReference,
   isPublic: z.boolean().default(true),
   showEmail: z.boolean().default(false),
 });
