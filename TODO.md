@@ -76,7 +76,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Provider abstraction placeholders (disabled provider boundary; Stripe Connect later)
 
 ## Phase 9 — Testing and Documentation
-- [~] Initial unit coverage for account validation, RBAC helpers, admin-action authorization, and article utilities (workflow/ranking integration tests pending)
+- [~] Initial unit coverage for account validation, RBAC helpers, admin-action authorization, editorial-review workflow, and article utilities (ranking integration tests pending)
 - [~] Security hardening pass (image signature/path checks and protected layouts added; broader threat-model pass pending)
 - [ ] Performance/SEO pass
 - [x] Backup/restore docs (Postgres + local uploads scripts and restore guidance)
@@ -106,4 +106,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added PostgreSQL/uploads backup and restore scripts and operator docs for backup/restore and self-hosting; refreshed README status/setup instructions.
 - Audited server-action boundaries: preference reads now resolve only the signed-in user's data; staff comment deletion is audited; privileged admin mutations and their audit records are atomic, and SUPER_ADMIN changes are restricted/protected.
 - Added server-action authorization regression tests for anonymous/admin-only category mutations and SUPER_ADMIN role assignment restrictions.
+- Added editorial-review action tests covering reviewer authorization and atomic publish/review/audit behavior.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
