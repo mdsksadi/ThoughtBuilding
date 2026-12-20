@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "About",
+  description: "ThoughtBuilding is a global multilingual writing community for thoughtful publishing.",
+};
+
 export default function AboutPage() {
   return (
     <main className="mx-auto max-w-[1100px] px-4 py-12 sm:px-6 sm:py-16">

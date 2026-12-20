@@ -1,5 +1,11 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
+
+export const metadata: Metadata = {
+  title: "Authors",
+  description: "Meet the writers and thinkers building ThoughtBuilding.",
+};
 
 export const dynamic = "force-dynamic";
 

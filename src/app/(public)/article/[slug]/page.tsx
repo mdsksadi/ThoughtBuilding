@@ -1,39 +1,131 @@
+import type { Metadata } from "next";
+import Link from "next/link";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
+import { absoluteUrl } from "@/lib/seo";
 import { Badge } from "@/components/ui/badge";
 import { RichContent } from "@/components/articles/rich-content";
+import { ShareActions } from "@/components/articles/share-actions";
 
 export const dynamic = "force-dynamic";
 
 type Props = { params: { slug: string } };
 
+async function getArticle(slug: string) {
+  return prisma.article
+    .findUnique({
+      where: { slug },
+      include: {
+        author: { include: { profile: true } },
+        category: true,
+        tags: { include: { tag: true } },
+      },
+    })
+    .catch(() => null);
+}
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const article = await getArticle(params.slug);
+  if (!article || article.status !== "PUBLISHED") {
+    return { title: "Article not found" };
+  }
+  const url = absoluteUrl(`/article/${article.slug}`);
+  const description = article.excerpt || article.subtitle || "Read this article on ThoughtBuilding.";
+  const authorName = article.author.profile?.displayName || article.author.name || "ThoughtBuilding Author";
+  const images = article.coverImage ? [{ url: article.coverImage }] : undefined;
+
+  return {
+    title: article.title,
+    description,
+    alternates: { canonical: url },
+    openGraph: {
+      type: "article",
+      url,
+      title: article.title,
+      description,
+      siteName: "ThoughtBuilding",
+      publishedTime: article.publishedAt?.toISOString(),
+      modifiedTime: article.updatedAt.toISOString(),
+      authors: [authorName],
+      images,
+      locale: article.language === "BN" ? "bn_BD" : "en_US",
+    },
+    twitter: {
+      card: article.coverImage ? "summary_large_image" : "summary",
+      title: article.title,
+      description,
+      images: article.coverImage ? [article.coverImage] : undefined,
+    },
+  };
+}
+
 export default async function ArticlePage({ params }: Props) {
   const { slug } = params;
-  const article = await prisma.article.findUnique({
-    where: { slug },
-    include: {
-      author: { include: { profile: true } },
-      category: true,
-      tags: { include: { tag: true } },
-    },
-  }).catch(() => null);
+  const article = await getArticle(slug);
 
   if (!article || article.status !== "PUBLISHED") notFound();
+
+  const authorName = article.author.profile?.displayName || article.author.name || "Author";
+  const authorHref = article.author.profile?.username ? `/author/${article.author.profile.username}` : undefined;
+  const url = absoluteUrl(`/article/${article.slug}`);
+
+  const related = await prisma.article
+    .findMany({
+      where: {
+        status: "PUBLISHED",
+        id: { not: article.id },
+        OR: [
+          ...(article.categoryId ? [{ categoryId: article.categoryId }] : []),
+          { authorId: article.authorId },
+        ],
+      },
+      include: { author: { include: { profile: true } }, category: true },
+      orderBy: { publishedAt: "desc" },
+      take: 3,
+    })
+    .catch(() => []);
+
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Article",
+    headline: article.title,
+    description: article.excerpt || article.subtitle || undefined,
+    datePublished: article.publishedAt?.toISOString(),
+    dateModified: article.updatedAt.toISOString(),
+    inLanguage: article.language === "BN" ? "bn" : "en",
+    mainEntityOfPage: url,
+    author: {
+      "@type": "Person",
+      name: authorName,
+      url: authorHref ? absoluteUrl(authorHref) : undefined,
+    },
+    publisher: {
+      "@type": "Organization",
+      name: "ThoughtBuilding",
+    },
+    image: article.coverImage ? [article.coverImage] : undefined,
+  };
 
   return (
     <main className="bg-background">
       <article className="mx-auto max-w-[1180px] px-4 py-10 sm:px-6 sm:py-14">
         <div className="mx-auto max-w-4xl border-b border-border/80 pb-10">
           <div className="flex flex-wrap items-center gap-3 text-[11px] uppercase tracking-[0.18em] text-muted-foreground">
-            {article.category && <span className="text-foreground/75">{article.category.name}</span>}
+            {article.category ? (
+              <Link href={`/category/${article.category.slug}`} className="text-foreground/75 hover:text-primary">{article.category.name}</Link>
+            ) : <span className="text-foreground/75">Article</span>}
             <span className="h-px w-4 bg-border" />
             <span>{article.language === "BN" ? "বাংলা" : "English"}</span>
           </div>
           <h1 className="mt-6 font-serif text-4xl font-semibold leading-[1.02] tracking-[-0.035em] text-balance sm:text-6xl">{article.title}</h1>
           {article.subtitle && <p className="mt-6 max-w-3xl text-xl leading-9 text-muted-foreground">{article.subtitle}</p>}
           <div className="mt-8 flex flex-wrap items-center gap-3 text-sm text-muted-foreground">
-            <span className="font-medium text-foreground">{article.author.profile?.displayName || article.author.name}</span>
+            {authorHref ? (
+              <Link href={authorHref} className="font-medium text-foreground hover:text-primary">{authorName}</Link>
+            ) : (
+              <span className="font-medium text-foreground">{authorName}</span>
+            )}
             <span className="h-3 w-px bg-border" />
             <span>{article.publishedAt ? formatDate(article.publishedAt) : ""}</span>
             <span className="h-3 w-px bg-border" />
@@ -47,14 +139,41 @@ export default async function ArticlePage({ params }: Props) {
           {!article.content && article.contentText && <p className="prose-article">{article.contentText}</p>}
         </div>
 
+        <div className="mx-auto mt-12 max-w-3xl border-t border-border/70 pt-6">
+          <ShareActions title={article.title} url={url} />
+        </div>
+
         {article.tags.length > 0 && (
-          <div className="mx-auto mt-12 flex max-w-3xl flex-wrap gap-2 border-t border-border/70 pt-6">
+          <div className="mx-auto mt-8 flex max-w-3xl flex-wrap gap-2">
             {article.tags.map((t) => (
               <Badge key={t.tagId} variant="outline">#{t.tag.name}</Badge>
             ))}
           </div>
         )}
+
+        {related.length > 0 && (
+          <section className="mx-auto mt-16 max-w-5xl border-t border-border/80 pt-10">
+            <div className="mb-8 flex items-end justify-between gap-4">
+              <div>
+                <p className="text-[11px] uppercase tracking-[0.18em] text-muted-foreground">Keep reading</p>
+                <h2 className="mt-3 font-serif text-3xl font-semibold tracking-[-0.02em]">Related articles</h2>
+              </div>
+            </div>
+            <div className="grid gap-x-10 gap-y-10 md:grid-cols-3">
+              {related.map((item) => (
+                <Link key={item.id} href={`/article/${item.slug}`} className="group border-t border-foreground/15 pt-5">
+                  <p className="text-[11px] uppercase tracking-[0.16em] text-muted-foreground">{item.category?.name || "Article"}</p>
+                  <h3 className="mt-4 font-serif text-2xl font-semibold leading-[1.15] tracking-[-0.02em] group-hover:text-primary transition-colors">{item.title}</h3>
+                  <p className="mt-3 line-clamp-3 text-sm leading-7 text-muted-foreground">{item.subtitle || item.excerpt}</p>
+                  <p className="mt-5 text-sm text-muted-foreground">{item.author.profile?.displayName || item.author.name}</p>
+                </Link>
+              ))}
+            </div>
+          </section>
+        )}
       </article>
+
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} />
     </main>
   );
 }

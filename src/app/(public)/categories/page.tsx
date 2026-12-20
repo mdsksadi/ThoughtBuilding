@@ -1,6 +1,12 @@
+import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
+
+export const metadata: Metadata = {
+  title: "Categories",
+  description: "Explore ThoughtBuilding articles by topic.",
+};
 
 export const dynamic = "force-dynamic";
 

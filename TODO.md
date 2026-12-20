@@ -26,10 +26,10 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Article detail page with rich Tiptap content rendering (basic)
 - [x] Category pages
 - [x] Author profile pages
-- [x] Search page (basic DB `contains` search)
-- [ ] Real filters/pagination/sorting for Explore/Search/Category/Author lists
-- [ ] SEO metadata per article/author/category page
-- [ ] Share actions / OG metadata / canonical URLs
+- [x] Search page (DB search + filters/sort/pagination basics)
+- [x] Real filters/pagination/sorting for Explore/Search/Category/Author lists (basic)
+- [x] SEO metadata per article/author/category page (basic metadata + canonical/OG)
+- [x] Share actions / OG metadata / canonical URLs (basic share links/copy + article OG)
 
 ## Phase 3 — Reader Dashboard
 - [ ] Reader dashboard shell
@@ -84,3 +84,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 
 ## Known environment limitation (current workspace)
 - Node.js and Docker are not installed in this execution environment, so dependency install/migrations/runtime verification could not be executed here. The code/config was scaffolded to run locally once prerequisites are installed.
+
+## Notes (latest pass)
+- Added Explore/Search filters + pagination, article share actions, related-articles section, dynamic sitemap entries, and per-page metadata for key public pages.
+- Runtime verification still pending in this environment (Node.js/Docker not installed).

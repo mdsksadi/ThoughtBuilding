@@ -1,29 +1,54 @@
+import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import Link from "next/link";
 import { prisma } from "@/lib/prisma";
 import { Badge } from "@/components/ui/badge";
 import { formatDate } from "@/lib/utils";
+import { absoluteUrl } from "@/lib/seo";
+import { Button } from "@/components/ui/button";
 
 export const dynamic = "force-dynamic";
-type Props = { params: { username: string } };
+type Props = { params: { username: string }; searchParams?: { page?: string } };
+const PAGE_SIZE = 12;
 
-export default async function AuthorProfilePage({ params }: Props) {
-  const { username } = params;
-  const user = await prisma.user.findFirst({
+async function getAuthor(username: string) {
+  return prisma.user.findFirst({
     where: { profile: { username }, status: "ACTIVE" },
-    include: {
-      profile: true,
-      authorScore: true,
-      articles: {
-        where: { status: "PUBLISHED" },
-        orderBy: { publishedAt: "desc" },
-        include: { category: true },
-      },
-      _count: { select: { followers: true, following: true, articles: true } },
-    },
+    include: { profile: true, authorScore: true, _count: { select: { followers: true, following: true, articles: { where: { status: "PUBLISHED" } } } } },
   }).catch(() => null);
+}
 
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const user = await getAuthor(params.username);
+  if (!user?.profile || !user.profile.isPublic) return { title: "Author not found" };
+  const name = user.profile.displayName || user.name || user.profile.username;
+  const description = user.profile.bio || `Read articles by ${name} on ThoughtBuilding.`;
+  const url = absoluteUrl(`/author/${user.profile.username}`);
+  return {
+    title: `${name} (@${user.profile.username})`,
+    description,
+    alternates: { canonical: url },
+    openGraph: { title: `${name} | ThoughtBuilding`, description, url, type: "profile" },
+  };
+}
+
+export default async function AuthorProfilePage({ params, searchParams }: Props) {
+  const { username } = params;
+  const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
+  const user = await getAuthor(username);
   if (!user || !user.profile || !user.profile.isPublic) notFound();
+
+  const [total, articles] = await Promise.all([
+    prisma.article.count({ where: { authorId: user.id, status: "PUBLISHED" } }).catch(() => 0),
+    prisma.article.findMany({
+      where: { authorId: user.id, status: "PUBLISHED" },
+      orderBy: { publishedAt: "desc" },
+      skip: (page - 1) * PAGE_SIZE,
+      take: PAGE_SIZE,
+      include: { category: true },
+    }).catch(() => []),
+  ]);
+  const totalPages = Math.max(1, Math.ceil(total / PAGE_SIZE));
 
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
@@ -53,22 +78,33 @@ export default async function AuthorProfilePage({ params }: Props) {
       <section className="mt-12">
         <div className="mb-8 flex items-end justify-between border-b border-border/70 pb-5">
           <h2 className="font-serif text-3xl font-semibold tracking-[-0.02em]">Published articles</h2>
-          <p className="text-sm text-muted-foreground">{user.articles.length} stories</p>
+          <p className="text-sm text-muted-foreground">{total} stories</p>
         </div>
         <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
-          {user.articles.map((article, idx) => (
+          {articles.map((article, idx) => (
             <Link key={article.id} href={`/article/${article.slug}`} className="group border-t border-foreground/15 pt-5">
               <div className="flex items-center justify-between gap-4 text-[11px] uppercase tracking-[0.16em] text-muted-foreground">
                 <span>{article.category?.name || "Article"}</span>
-                <span>{String(idx + 1).padStart(2, "0")}</span>
+                <span>{String((page - 1) * PAGE_SIZE + idx + 1).padStart(2, "0")}</span>
               </div>
               <h3 className="mt-5 font-serif text-3xl font-semibold leading-[1.12] tracking-[-0.02em] transition-colors group-hover:text-primary">{article.title}</h3>
               <p className="mt-4 line-clamp-3 text-[15px] leading-7 text-muted-foreground">{article.subtitle || article.excerpt}</p>
               <p className="mt-6 text-sm text-muted-foreground">{article.publishedAt ? formatDate(article.publishedAt) : ""}</p>
             </Link>
           ))}
-          {user.articles.length === 0 && <p className="text-muted-foreground">No published articles yet.</p>}
+          {articles.length === 0 && <p className="text-muted-foreground">No published articles yet.</p>}
         </div>
+        {totalPages > 1 && (
+          <div className="mt-12 flex items-center justify-between border-t border-border/70 pt-6">
+            <Button variant="outline" asChild>
+              <Link href={`/author/${username}?page=${page - 1}`} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>Previous</Link>
+            </Button>
+            <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
+            <Button variant="outline" asChild>
+              <Link href={`/author/${username}?page=${page + 1}`} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>Next</Link>
+            </Button>
+          </div>
+        )}
       </section>
     </main>
   );

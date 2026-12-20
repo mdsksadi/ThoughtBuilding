@@ -1,3 +1,10 @@
+import type { Metadata } from "next";
+
+export const metadata: Metadata = {
+  title: "Writing Challenges",
+  description: "Writing challenges and editorial themes on ThoughtBuilding.",
+};
+
 import { Badge } from "@/components/ui/badge";
 
 export default function ChallengesPage() {
