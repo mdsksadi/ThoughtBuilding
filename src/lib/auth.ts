@@ -34,6 +34,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         });
         if (!user || !user.passwordHash) return null;
         if (user.status !== "ACTIVE") return null;
+        if (!user.emailVerified) return null;
 
         const ok = await bcrypt.compare(password, user.passwordHash);
         if (!ok) return null;

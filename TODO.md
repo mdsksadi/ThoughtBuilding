@@ -16,7 +16,7 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Add editorial workflow vertical slice (draft -> submit -> review -> publish)
 - [x] Install dependencies and generate/apply first Prisma migrations in a Node-enabled environment
 - [x] Verify app boots locally end-to-end (db + migrate + dev + build + HTTP smoke)
-- [ ] Add proper email verification + password reset flows (SMTP optional/local console fallback)
+- [~] Add proper email verification + password reset flows (single-use expiring links; local console delivery; SMTP integration pending)
 - [ ] Add stronger RBAC guards/helpers for all server actions and route segments
 - [ ] Add audit logging coverage for all admin actions
 
@@ -97,4 +97,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added author analytics and database-backed writing challenges with public details, submission flow, and admin challenge creation.
 - Added admin platform settings for site identity/default locale and ranking weights, with validation and audit logging.
 - Added selectable article revision comparisons with line-level content changes and excerpt/title context.
+- Added email verification and password reset flows with one-time hashed tokens, expiry, enumeration-safe recovery responses, and local console link delivery.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

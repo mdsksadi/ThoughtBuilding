@@ -76,6 +76,11 @@ export default function SignInPage({ searchParams }: { searchParams?: { error?: 
               <p className="mt-3 text-xs text-muted-foreground">
                 Local demo: <span className="text-foreground/80">admin@thoughtbuilding.local</span> / <span className="text-foreground/80">Admin12345!</span>
               </p>
+              <p className="mt-3 text-xs text-muted-foreground">
+                <Link href="/auth/forgot-password" className="text-foreground underline underline-offset-4">Forgot password?</Link>
+                <span className="px-2">·</span>
+                <Link href="/auth/resend-verification" className="text-foreground underline underline-offset-4">Resend verification</Link>
+              </p>
             </div>
           </div>
         </div>
