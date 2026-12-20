@@ -79,8 +79,8 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [~] Initial unit coverage for account validation, RBAC helpers, and article utilities (workflow/ranking integration tests pending)
 - [~] Security hardening pass (image signature/path checks and protected layouts added; broader threat-model pass pending)
 - [ ] Performance/SEO pass
-- [ ] Backup/restore docs
-- [ ] Future self-hosting guide
+- [x] Backup/restore docs (Postgres + local uploads scripts and restore guidance)
+- [x] Future self-hosting guide (production configuration and operations checklist)
 
 ## Verification status
 - Node.js, npm, and Docker are available in the current workspace.
@@ -102,4 +102,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added article translation workflow: authors can draft and submit translations of published work, reviewers can publish/request changes/reject, and readers can switch between published languages.
 - Hardened upload validation with file signature checks, size/folder allowlists, and safe image-reference validation; added dashboard/admin layout role gates and focused tests.
 - Added read-only earnings ledger dashboard, pure revenue-share calculation helper, and disabled provider interface; no live payment/payout operations are exposed.
+- Added PostgreSQL/uploads backup and restore scripts and operator docs for backup/restore and self-hosting; refreshed README status/setup instructions.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

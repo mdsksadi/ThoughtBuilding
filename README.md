@@ -6,18 +6,19 @@ ThoughtBuilding is a global multilingual writing and publishing community (Engli
 
 ## Current implementation status
 
-Implemented (foundation + first vertical slice):
+Implemented (see `TODO.md` for remaining work):
 - Next.js (App Router) + TypeScript + Tailwind + shadcn/ui-style components
 - Prisma schema for core platform domains (users, roles, articles, translations, editorial reviews, comments, ranking, monetization-ready models, etc.)
 - Docker Compose for local PostgreSQL
 - Auth.js credentials auth (register/sign-in) with role-aware session
 - English/Bengali UI message catalogs and locale switcher foundation
 - Public pages: home, explore, categories, authors, article, search, about, legal pages
-- Author dashboard: create/edit draft article with Tiptap editor, save draft, submit for review
-- Admin dashboard: editorial review queue with approve/reject/request changes/publish actions and review history
-- Seed script (roles/permissions, categories, achievements, admin, demo author, demo published article)
-
-Not finished yet (see `TODO.md`): email verification/reset, full reader/admin/community features, pagination/filters, uploads, comments/likes/bookmarks, notifications UI, translation workflow, monetization UI, tests.
+- Reader dashboard: bookmarks, lists, following, history, notifications, and preferences
+- Author tools: article editor, autosave, revision comparison, analytics, translation submission, and earnings ledger preview
+- Admin tools: review queues, user/category/tag/report/challenge/settings management, and audit viewer
+- Community: comments/replies, likes, follows, reports, and writing challenges
+- Email verification and password-reset flows (local console delivery; SMTP integration remains pending)
+- Vitest unit tests for initial validation, RBAC, upload, article, and monetization helpers
 
 ## Prerequisites (local machine)
 
@@ -43,9 +44,9 @@ Not finished yet (see `TODO.md`): email verification/reset, full reader/admin/co
    docker compose up -d db
    ```
 
-4. **Run database migrations**
+4. **Apply database migrations**
    ```bash
-   npx prisma migrate dev --name init
+   npm run db:migrate:deploy
    ```
 
 5. **Seed demo data**
@@ -87,6 +88,13 @@ Not finished yet (see `TODO.md`): email verification/reset, full reader/admin/co
 - `npm run db:seed` - seed local demo data
 - `npm run db:studio` - open Prisma Studio
 
+## Backup and self-hosting
+
+- `docs/backup-restore.md` describes the local PostgreSQL + uploads backup scripts and restore process.
+- `docs/self-hosting.md` covers production environment variables, deployment, uploads, and operational security.
+- `./scripts/backup-local.sh [output-directory]` creates a DB and upload backup.
+- `./scripts/restore-local.sh <backup-directory>` restores after explicit confirmation; stop the app first.
+
 ## Docker (full local stack, optional)
 
 The compose file includes an optional `web` service (profile `full`). Typical local workflow is to run only DB in Docker and app on host.
@@ -106,6 +114,8 @@ During development, uploads are intended to be stored under `public/uploads/` (g
 
 - `docs/PLAN.md` - product/master plan
 - `docs/ARCHITECTURE.md` - architecture, structure, DB design notes
+- `docs/backup-restore.md` - backup and restore
+- `docs/self-hosting.md` - self-hosting operations guide
 - `TODO.md` - implementation tracker
 
 ## Notes
