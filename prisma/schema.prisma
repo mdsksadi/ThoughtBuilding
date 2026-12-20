@@ -59,6 +59,7 @@ enum NotificationType {
   ARTICLE_MILESTONE
   SYSTEM_ANNOUNCEMENT
   CHALLENGE_UPDATE
+  REPORT_UPDATE
 }
 
 enum ReportStatus {

@@ -6,6 +6,7 @@ import { auth } from "@/lib/auth";
 import { prisma } from "@/lib/prisma";
 import { canAdmin, canModerate } from "@/lib/rbac";
 import { slugifyText } from "@/lib/utils";
+import { shouldNotify } from "@/lib/notification-prefs";
 
 export type ActionResult<T = undefined> =
   | { ok: true; message?: string; data?: T }
@@ -190,21 +191,42 @@ export async function updateReportStatus(reportId: string, status: string, resol
   if (!guard.ok) return guard;
   const parsed = reportStatusSchema.safeParse(status);
   if (!parsed.success) return { ok: false, error: "Invalid status." };
+  if (resolution !== undefined && (typeof resolution !== "string" || resolution.length > 2000)) {
+    return { ok: false, error: "Resolution must be 2,000 characters or fewer." };
+  }
+  const cleanResolution = resolution?.trim() || null;
   try {
     await prisma.$transaction(async (tx) => {
+      const report = await tx.report.findUnique({
+        where: { id: reportId },
+        select: { reporterId: true, status: true },
+      });
+      if (!report) throw new Error("Report not found.");
       await tx.report.update({
         where: { id: reportId },
         data: {
           status: parsed.data,
           handledById: guard.session.user.id,
-          resolution: resolution?.trim() || null,
+          resolution: cleanResolution,
           resolvedAt: ["RESOLVED", "DISMISSED"].includes(parsed.data) ? new Date() : null,
         },
       });
       await tx.auditLog.create({ data: { actorId: guard.session.user.id, action: "report.status.update", targetType: "REPORT", targetId: reportId, metadata: { status: parsed.data } } });
+      if (report.status !== parsed.data && await shouldNotify(report.reporterId, "REPORT_UPDATE")) {
+        await tx.notification.create({
+          data: {
+            userId: report.reporterId,
+            actorId: guard.session.user.id,
+            type: "REPORT_UPDATE",
+            title: "Your report was updated",
+            body: cleanResolution || `Your report status is now ${parsed.data.replace(/_/g, " ").toLowerCase()}.`,
+            link: "/dashboard/notifications",
+          },
+        });
+      }
     });
   } catch {
-    return { ok: false, error: "Could not update report." };
+    return { ok: false, error: "Could not update report. It may no longer exist." };
   }
   revalidatePath("/admin/reports");
   return { ok: true, message: "Report updated." };

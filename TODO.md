@@ -109,4 +109,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added editorial-review action tests covering reviewer authorization and atomic publish/review/audit behavior.
 - Expanded SEO metadata for homepage, legal pages, and challenge details; excluded parameterized search pages from indexing and added active challenges to the sitemap. Rich-content images now use Next Image and links reject unsafe schemes.
 - Added follower notifications when an author publishes, honoring each reader's notification preference; added a schema migration and editorial-workflow regression coverage for notification fan-out.
+- Expanded report moderation with optional resolution notes and preference-aware reporter notifications on status changes; added a notification enum migration and admin-action test coverage.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
