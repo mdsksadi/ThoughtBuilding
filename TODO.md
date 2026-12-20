@@ -71,9 +71,9 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - [x] Language switch on article pages (published translations)
 
 ## Phase 8 — Future-Ready Monetization
-- [ ] Earnings dashboard UI (no real payments)
-- [ ] Revenue calculation service architecture
-- [ ] Provider abstraction placeholders (Stripe Connect later)
+- [x] Earnings dashboard UI (ledger preview; no real payments)
+- [x] Revenue calculation service architecture (pure integer-cent allocation helper)
+- [x] Provider abstraction placeholders (disabled provider boundary; Stripe Connect later)
 
 ## Phase 9 — Testing and Documentation
 - [~] Initial unit coverage for account validation, RBAC helpers, and article utilities (workflow/ranking integration tests pending)
@@ -101,4 +101,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Added Vitest coverage for account validation, RBAC helpers, article text/excerpt/slug utilities; fixed edge-trim handling in generated slugs.
 - Added article translation workflow: authors can draft and submit translations of published work, reviewers can publish/request changes/reject, and readers can switch between published languages.
 - Hardened upload validation with file signature checks, size/folder allowlists, and safe image-reference validation; added dashboard/admin layout role gates and focused tests.
+- Added read-only earnings ledger dashboard, pure revenue-share calculation helper, and disabled provider interface; no live payment/payout operations are exposed.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.
