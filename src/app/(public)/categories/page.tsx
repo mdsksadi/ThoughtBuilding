@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowUpRight } from "lucide-react";
 import { prisma } from "@/lib/prisma";
 
@@ -11,13 +12,14 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function CategoriesPage() {
+  const t = await getTranslations("browse");
   const categories = await prisma.category.findMany({ where: { isActive: true }, orderBy: { sortOrder: "asc" } }).catch(() => []);
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-10 border-b border-border/80 pb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Categories</p>
-        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">Explore by topic</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Follow the subjects shaping thoughtful conversation on ThoughtBuilding.</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("categoriesEyebrow")}</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">{t("categoriesTitle")}</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{t("categoriesDescription")}</p>
       </div>
       <div className="grid gap-x-10 gap-y-0 md:grid-cols-2">
         {categories.map((c, i) => (

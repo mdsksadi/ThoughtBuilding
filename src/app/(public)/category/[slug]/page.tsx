@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { formatDate } from "@/lib/utils";
@@ -25,6 +26,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 }
 
 export default async function CategoryPage({ params, searchParams }: Props) {
+  const t = await getTranslations("browse");
   const { slug } = params;
   const page = Math.max(1, parseInt(searchParams?.page || "1", 10) || 1);
   const category = await prisma.category.findUnique({ where: { slug } }).catch(() => null);
@@ -46,10 +48,10 @@ export default async function CategoryPage({ params, searchParams }: Props) {
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-10 border-b border-border/80 pb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Category</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("categoryEyebrow")}</p>
         <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">{category.name}</h1>
         {category.description && <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{category.description}</p>}
-        <p className="mt-5 text-sm text-muted-foreground">{total} published article{total === 1 ? "" : "s"}</p>
+        <p className="mt-5 text-sm text-muted-foreground">{t("publishedCount", { count: total })}</p>
       </div>
       <div className="grid gap-x-10 gap-y-12 md:grid-cols-2 xl:grid-cols-3">
         {articles.map((article, idx) => (
@@ -67,16 +69,16 @@ export default async function CategoryPage({ params, searchParams }: Props) {
             </div>
           </Link>
         ))}
-        {articles.length === 0 && <p className="text-muted-foreground">No published articles in this category yet.</p>}
+        {articles.length === 0 && <p className="text-muted-foreground">{t("categoryEmpty")}</p>}
       </div>
       {totalPages > 1 && (
         <div className="mt-12 flex items-center justify-between border-t border-border/70 pt-6">
           <Button variant="outline" asChild>
-            <Link href={`/category/${slug}?page=${page - 1}`} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>Previous</Link>
+              <Link href={`/category/${slug}?page=${page - 1}`} aria-disabled={page <= 1} className={page <= 1 ? "pointer-events-none opacity-50" : ""}>{t("previous")}</Link>
           </Button>
-          <p className="text-sm text-muted-foreground">Page {page} of {totalPages}</p>
+            <p className="text-sm text-muted-foreground">{t("page", { page, total: totalPages })}</p>
           <Button variant="outline" asChild>
-            <Link href={`/category/${slug}?page=${page + 1}`} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>Next</Link>
+              <Link href={`/category/${slug}?page=${page + 1}`} aria-disabled={page >= totalPages} className={page >= totalPages ? "pointer-events-none opacity-50" : ""}>{t("next")}</Link>
           </Button>
         </div>
       )}

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { prisma } from "@/lib/prisma";
 
 export const metadata: Metadata = {
@@ -10,6 +11,7 @@ export const metadata: Metadata = {
 export const dynamic = "force-dynamic";
 
 export default async function AuthorsPage() {
+  const t = await getTranslations("browse");
   const authors = await prisma.user.findMany({
     where: { status: "ACTIVE", profile: { isPublic: true } },
     include: { profile: true, authorScore: true, _count: { select: { articles: true, followers: true } } },
@@ -20,9 +22,9 @@ export default async function AuthorsPage() {
   return (
     <main className="mx-auto max-w-[1400px] px-4 py-12 sm:px-6 sm:py-16">
       <div className="mb-10 border-b border-border/80 pb-8">
-        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">Authors</p>
-        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">The voices behind the ideas</h1>
-        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">Writers, thinkers, and storytellers building ThoughtBuilding.</p>
+        <p className="text-[11px] font-medium uppercase tracking-[0.22em] text-muted-foreground">{t("authorsEyebrow")}</p>
+        <h1 className="mt-4 font-serif text-5xl font-semibold tracking-[-0.03em] sm:text-6xl">{t("authorsTitle")}</h1>
+        <p className="mt-5 max-w-2xl text-lg leading-8 text-muted-foreground">{t("authorsDescription")}</p>
       </div>
       <div className="grid gap-x-10 gap-y-0 md:grid-cols-2 xl:grid-cols-3">
         {authors.map((u) => (
@@ -36,9 +38,9 @@ export default async function AuthorsPage() {
                   {u.profile?.displayName || u.name}
                 </p>
                 <p className="mt-1 text-sm text-muted-foreground">@{u.profile?.username}</p>
-                <p className="mt-4 line-clamp-2 text-[15px] leading-7 text-muted-foreground">{u.profile?.bio || "Writer on ThoughtBuilding."}</p>
+                <p className="mt-4 line-clamp-2 text-[15px] leading-7 text-muted-foreground">{u.profile?.bio || t("writerFallback")}</p>
                 <p className="mt-4 text-[11px] uppercase tracking-[0.14em] text-muted-foreground">
-                  {u._count.articles} articles · {u._count.followers} followers · Level {u.authorScore?.level ?? 1}
+                  {t("authorStats", { articles: u._count.articles, followers: u._count.followers, level: u.authorScore?.level ?? 1 })}
                 </p>
               </div>
             </div>
