@@ -113,4 +113,5 @@ Based on `docs/PLAN.md`. This file tracks incremental delivery.
 - Localized the full Explore and Search page UI in English and Bengali, including filters, sort labels, result counts, empty states, and pagination.
 - Localized sign-in and sign-up pages in English and Bengali, including field labels, account guidance, and user-facing status text.
 - Localized author/category discovery and author profile pages, including follow controls, profile stats, article counts, empty states, and pagination.
+- Localized dashboard/admin navigation, the reader-author dashboard overview, article status labels, and its submit/delete actions in English and Bengali.
 - Verified locally: Prisma migrations, typecheck, production build, and HTTP smoke tests passed.

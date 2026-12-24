@@ -1,20 +1,22 @@
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { cn } from "@/lib/utils";
 
 const items = [
-  { href: "/dashboard", label: "Overview" },
-  { href: "/dashboard/articles/new", label: "Write" },
-  { href: "/dashboard/bookmarks", label: "Bookmarks" },
-  { href: "/dashboard/reading-lists", label: "Reading lists" },
-  { href: "/dashboard/following", label: "Following" },
-  { href: "/dashboard/history", label: "History" },
-  { href: "/dashboard/notifications", label: "Notifications" },
-  { href: "/dashboard/analytics", label: "Analytics" },
-  { href: "/dashboard/earnings", label: "Earnings" },
-  { href: "/dashboard/profile", label: "Profile" },
+  { href: "/dashboard", key: "overview" },
+  { href: "/dashboard/articles/new", key: "write" },
+  { href: "/dashboard/bookmarks", key: "bookmarks" },
+  { href: "/dashboard/reading-lists", key: "readingLists" },
+  { href: "/dashboard/following", key: "following" },
+  { href: "/dashboard/history", key: "history" },
+  { href: "/dashboard/notifications", key: "notifications" },
+  { href: "/dashboard/analytics", key: "analytics" },
+  { href: "/dashboard/earnings", key: "earnings" },
+  { href: "/dashboard/profile", key: "profile" },
 ];
 
-export function DashboardNav({ current }: { current?: string }) {
+export async function DashboardNav({ current }: { current?: string }) {
+  const t = await getTranslations("dashboardNav");
   return (
     <div className="border-b border-border/70 bg-background/70">
       <div className="mx-auto flex max-w-7xl gap-5 overflow-x-auto px-4 py-3 text-sm sm:px-6">
@@ -27,7 +29,7 @@ export function DashboardNav({ current }: { current?: string }) {
               current === item.href && "text-foreground",
             )}
           >
-            {item.label}
+            {t(item.key)}
           </Link>
         ))}
       </div>

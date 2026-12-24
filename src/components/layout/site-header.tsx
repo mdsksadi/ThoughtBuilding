@@ -26,11 +26,11 @@ export async function SiteHeader() {
     <header className="sticky top-0 z-40 border-b border-border/80 bg-background/[0.92] backdrop-blur-md">
       <div className="hidden border-b border-border/70 lg:block">
         <div className="mx-auto flex max-w-[1400px] items-center justify-between px-6 py-2 text-[11px] tracking-[0.08em] text-muted-foreground">
-          <p className="uppercase">A global multilingual writing community</p>
+          <p className="uppercase">{t("communityTagline")}</p>
           <div className="flex items-center gap-5">
             <span>English / বাংলা</span>
             <span className="h-3 w-px bg-border" />
-            <span>Independent editorial platform</span>
+            <span>{t("independentPlatform")}</span>
           </div>
         </div>
       </div>
@@ -74,7 +74,7 @@ export async function SiteHeader() {
             <div className="flex items-center gap-2">
               {reviewer && (
                 <Link href="/admin/reviews" className="hidden md:inline-flex">
-                  <Button variant="ghost" className="px-3">Admin</Button>
+                  <Button variant="ghost" className="px-3">{t("admin")}</Button>
                 </Link>
               )}
               <Link href="/dashboard">
@@ -117,8 +117,8 @@ export async function SiteHeader() {
                   </Link>
                 ))}
                 <div className="my-2 border-t" />
-                <Link href="/search" className="rounded-[4px] px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Search</Link>
-                <Link href="/dashboard/articles/new" className="rounded-[4px] px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">Write</Link>
+                <Link href="/search" className="rounded-[4px] px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">{t("search")}</Link>
+                <Link href="/dashboard/articles/new" className="rounded-[4px] px-3 py-2 text-sm text-muted-foreground hover:bg-accent hover:text-foreground">{t("write")}</Link>
               </nav>
             </div>
           </details>
